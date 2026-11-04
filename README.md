@@ -4,6 +4,19 @@
 
 > Markdown 是草稿，HTML 才是人类阅读的格式。每个技能是一个 `SKILL.md` 提示词模板（版式池 + 配色 + 字体 + 组件库 + 硬性约束），驱动 coding agent 把任意内容（Markdown / CSV / JSON / 笔记）渲染成**自包含单文件 HTML**：主题演讲 · 杂志文章 · 简历 · 海报 · 小红书卡 · 推文卡 · Web 原型 · 数据报告 · Hyperframes 视频帧。
 
+## 安装
+
+```bash
+# 全局 CLI（发布到 npm 后）
+npm i -g html-design-skills
+
+# 或不发布，直接把本仓库链接为全局命令（改代码即时生效）
+cd html-design-skills && npm link
+
+# 或作为库引入
+npm i html-design-skills
+```
+
 ## 面向 Agent 使用（推荐入口）
 
 **任何 agent 拿到这个仓库：先读 [AGENTS.md](AGENTS.md)。** 里面有完整的
@@ -14,36 +27,40 @@
 
 仅凭 AGENTS.md + 任意一个 `SKILL.md` 即可拼出完整可用的 prompt，**不需要运行任何代码**。
 
-## 仓库结构
-
-```
-skills/        81 个技能文件夹（SKILL.md + example.html 视觉参照 + example.md 示例输入）
-INDEX.md       自动生成的技能目录（按场景分组，含 tags / 比例 / 推荐 排名）
-AGENTS.md      agent 使用指南（内嵌共享设计指令全文）
-src/           零运行时依赖 TS 核心：loader / frontmatter / matcher / assemblePrompt
-scripts/       INDEX.md 生成器 + 上游同步
-cli.ts         CLI（list / show / match / assemble）
-```
-
-## 快速开始
+## CLI 用法
 
 ```bash
-pnpm install
-pnpm test            # 34+ 用例，基于真实技能数据跑
-pnpm index           # 重新生成 INDEX.md（新增技能后跑）
-
-# CLI（构建后可用 npx html-design-skills）
-pnpm build
-node dist/cli.js list
-node dist/cli.js match resume.md                     # 自动匹配技能 → resume-modern
-node dist/cli.js assemble deck-pitch content.md      # 输出最终 prompt
+html-design-skills list                        # 列出全部技能（id / 名称 / 场景 / tags）
+html-design-skills show deck-pitch             # 打印某技能的 prompt 正文
+html-design-skills match resume.md             # 按内容自动匹配技能（离线关键词+规则评分）
+cat notes.md | html-design-skills match -      # stdin 管道
+html-design-skills assemble deck-pitch content.md > prompt.txt   # 输出最终 agent prompt
 ```
 
-编程接口：
+所有命令支持 `--dir <path>` 指向其他技能包；`assemble` 支持 `--format <fmt>`（默认 markdown）。开发期可直接 `node dist/cli.js`（先 `pnpm build`）或 `npx tsx src/cli.ts`。
+
+## 编程接口
 
 ```ts
 import { listSkills, loadSkill, assemblePrompt, matchTemplate } from "html-design-skills";
+
+const skills = listSkills("./skills");               // SkillMeta[]
+const skill  = loadSkill("./skills", "deck-pitch");  // body + examples
+const prompt = assemblePrompt({ body: skill.body, content: userText, format: "markdown" });
+const pick   = await matchTemplate(userText, skills); // 离线匹配；传 { askAgent } 启用 AI 兜底
 ```
+
+## 测试
+
+```bash
+pnpm typecheck     # 严格模式 tsc --noEmit
+pnpm test          # 22 个用例：frontmatter / loader（跑真实技能数据）/ matcher / assemblePrompt
+pnpm build         # 产物 dist/ + bin
+pnpm index && git diff --exit-code INDEX.md   # 目录漂移检测：改了技能忘跑 index 会拦下
+pnpm pull          # 上游同步幂等性：无变更时应报告 "81 unchanged" 且 git 干净
+```
+
+端到端验证：`assemble <id> <file>` 生成的 prompt 丢给任意真 agent，检查产出 HTML——`<!DOCTYPE html>` 开头 / 无 markdown 围栏 / Tailwind CDN / 页数覆盖全部内容段 / 使用真实数据 / 与 `example.html` 风格对照。
 
 ## 新增 / 修改技能
 
@@ -60,6 +77,10 @@ frontmatter 字段规范见 [AGENTS.md](AGENTS.md)。正文沿用现有技能的
 
 > **注意**：技能正文里的数量词（"挑 6-10 张"）只是短内容的参考下限，页数由共享设计指令中"内容驱动数量"规则接管——宁可多页不可丢信息。
 
+## 发布（维护者）
+
+`npm publish` 前会自动过 `prepublishOnly` 门禁（typecheck + 测试 + 构建 + INDEX.md 一致性）。包内含 `skills/` 与 `dist/`，全局安装后 CLI 自带全部技能、无需额外下载。
+
 ## 与上游 html-anything 的关系
 
 本仓库从 `html-anything` 的 `next/src/lib/templates/`（loader、共享设计指令、场景常量）与 `cli/src/`（matcher、参数化 loader）抽取而来，并做了三处解耦：
@@ -68,7 +89,7 @@ frontmatter 字段规范见 [AGENTS.md](AGENTS.md)。正文沿用现有技能的
 - 场景常量剥离 i18n 依赖；
 - matcher 的 AI 兜底从依赖 CLI `invokeAgent` 改为注入式 `askAgent` 回调。
 
-**后续迭代以本仓库为准。** 若上游 html-anything 新增/更新了技能，可单向拉取：
+**后续迭代以本仓库为准。** 若上游 html-anything 新增/更新了技能，可单向拉取（逐字节比对，只重写有变更的文件夹）：
 
 ```bash
 pnpm pull            # 增量拉取 skills/*（默认同级 ../html-anything，SKILLS_REPO 可覆盖）
