@@ -78,4 +78,4 @@ pnpm index           # 拉完重新生成目录
 
 ## License
 
-Apache-2.0（见 [LICENSE](LICENSE)）。第三方 vendor 的技能（如 [`deck-guizang-editorial`](skills/deck-guizang-editorial/) 取自 [op7418/guizang-ppt-skill](https://github.com/op7418/guizang-ppt-skill)）在各自文件夹内保留原始 LICENSE 与署名，以文件夹内许可为准。
+Apache-2.0（见 [LICENSE](LICENSE)）。借鉴自第三方作品的技能（如 [`deck-guizang-editorial`](skills/deck-guizang-editorial/) ← [op7418/guizang-ppt-skill](https://github.com/op7418/guizang-ppt-skill)、[`doc-kami-parchment`](skills/doc-kami-parchment/) ← [tw93/kami](https://github.com/tw93/kami)）通过 SKILL.md frontmatter 的 `example_source_url` / `example_source_label` 字段标注出处，正文附 "Inspired by" 注记——新增借鉴类技能时请沿用此署名约定。

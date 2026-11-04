@@ -7,6 +7,28 @@
   "bin": {
     "html-design-skills": "./dist/cli.js"
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "keywords": [
+    "ai-agents",
+    "skills",
+    "skill-library",
+    "html",
+    "prompt-templates",
+    "claude",
+    "codex",
+    "slides",
+    "deck",
+    "poster",
+    "xiaohongshu"
+  ],
   "files": [
     "dist",
     "skills",
@@ -20,7 +42,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "index": "tsx scripts/build-index.ts",
-    "pull": "tsx scripts/pull-from-html-anything.ts"
+    "pull": "tsx scripts/pull-from-html-anything.ts",
+    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build && pnpm index && git diff --exit-code INDEX.md"
   },
   "devDependencies": {
     "@types/node": "^20",

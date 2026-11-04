@@ -82,11 +82,16 @@ skills/<id>/
   SKILL.md      ← frontmatter + prompt body (the skill)
   example.html  ← optional visual reference of the target style
   example.md    ← optional sample input content
-  LICENSE       ← per-skill license when vendored from a third party
 src/            ← zero-dependency TS runtime (loader / frontmatter / matcher / assemblePrompt)
 scripts/        ← INDEX.md generator + upstream pull
 INDEX.md        ← generated catalog of all skills (start here to pick one)
 ```
+
+Skills inspired by third-party work credit the source via SKILL.md
+frontmatter (`example_source_url` / `example_source_label`, e.g.
+`deck-guizang-editorial` → `op7418/guizang-ppt-skill`) plus an
+"Inspired by" note in the body — follow the same convention when adding
+your own.
 
 ## Skill frontmatter reference
 
@@ -111,9 +116,11 @@ INDEX.md        ← generated catalog of all skills (start here to pick one)
    (sample input) alongside.
 3. Regenerate the catalog: `pnpm index`.
 
-No code registration anywhere — folders ARE the registry. If you vendored
-the skill from someone else, keep their original `LICENSE` and attribution
-inside the folder (see `skills/deck-guizang-editorial/` for the pattern).
+No code registration anywhere — folders ARE the registry. If your skill is
+inspired by someone else's work, credit them via the
+`example_source_url` / `example_source_label` frontmatter fields and an
+"Inspired by" note in the body (see `skills/deck-guizang-editorial/` for
+the pattern).
 
 ## Optional: programmatic use
 
