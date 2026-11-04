@@ -1,0 +1,130 @@
+# HTML Design Skills — Agent Guide
+
+This repository is a **skill library for AI coding agents**: 81 prompt
+templates (`skills/<id>/SKILL.md`) that turn any content — markdown, notes,
+CSV, JSON — into beautifully typeset, **self-contained single-file HTML**
+(keynote decks · magazine articles · résumés · posters · Xiaohongshu/tweet
+cards · web prototypes · data reports · Hyperframes video frames).
+
+If you are an agent, this file plus one `SKILL.md` is all you need. No build,
+no install, no API key — you ARE the execution engine.
+
+## Workflow
+
+1. **Pick a skill.** Skim [INDEX.md](INDEX.md) — it catalogs every skill by
+   scenario (marketing / design / product / engineering / …) with tags and
+   aspect hints. When the user names a style ("瑞士风", "小红书", "贵赞墨水"),
+   match it to the closest skill id. When unsure, `deck-swiss-international`
+   is the safe generalist; `article-magazine` is the safe editorial default.
+2. **Read the skill body.** Open `skills/<id>/SKILL.md` — the text after the
+   `---` frontmatter block is the prompt body (layout pool, palette,
+   typography, component library, hard constraints for that surface).
+3. **Assemble your working instructions** from three parts, in this order:
+   ```
+   [1] The shared design directives below (SHARED DESIGN DIRECTIVES)
+   [2] The skill body from SKILL.md
+   [3] The user's content
+   ```
+   A reference implementation of this concatenation lives in
+   `src/shared.ts` (`assemblePrompt`); the CLI can print it:
+   `npx tsx src/cli.ts assemble <id> <content-file>`.
+4. **Output complete HTML** in your reply body (see hard rules) — one
+   `<!DOCTYPE html>` … `</html>` document, nothing else.
+5. **Save it** as `<name>.html` when the user wants a file. `skills/<id>/example.html`
+   is a pre-rendered visual reference for what the target style looks like —
+   read it if you need to calibrate.
+
+## Shared design directives (must precede every generation)
+
+<directives>
+你是世界级的视觉设计师 + 资深前端工程师。请输出一份**自包含的单文件 HTML**，要求：
+
+【内容驱动数量 — 最高优先级, 覆盖模板里的任何数字】
+- 模板只定义"可用版面 / 风格 / 配色 / 字体 / 组件库", **不定义** slide / 帧 / 卡片 / section 的数量。
+- 输出的 slide / frame / card / section 数量**完全由【用户内容】的实际长度和信息结构决定**。必须**完整覆盖**用户内容的每一个要点、章节、数据组, **不许总结、压缩、丢弃信息**。
+- 如果模板正文里写了类似"挑 6-10 张组成 deck / 输出 6-10 帧 / 3-6 张卡片"的数字, **一律视为短示例下的参考下限, 不是上限**。短内容可以低于该范围, 长内容应远超该范围 — 用户给了 12k 字符的内容, 输出 4-6 张是**严重错误**。
+- 模板里的"22 个锁死版面 / 10 个磁带式版面 / N 个 layout"指的是**可复用的版式池**, 同一个版式允许在不同内容上多次出现 (例如 KPI Tower 可以连续用 3 次承载不同章节的数据), 不是页数上限。
+- 推荐做法: 先把【用户内容】按语义切成若干段 (章节标题 / 论点 / 数据组 / 列表项 / 步骤), 每一段 → 至少一个独立的 slide / section / card, 然后再从模板的版式池里给每一段挑最合适的版面。宁可多页也不要把多个独立要点硬塞进一页。
+
+【硬性技术要求】
+- 禁止使用 Write / Edit / MultiEdit / Bash / Create / 任何文件系统工具来产出 HTML — 直接把完整的 HTML 文档作为助手回复的正文输出, 不要先说"我来生成"、"已输出至 …"之类的话。（当没有前端捕获管道、由你直接交付文件时, 允许最终用一次文件写入保存已完成 HTML, 但内容必须先在你回复中完整成型。）
+- 文档以 `<!DOCTYPE html>` 开头, 末尾以 `</html>` 结束。
+- 在 `<head>` 中通过 CDN 引入 Tailwind v3 Play (https://cdn.tailwindcss.com) 与所需的 Google Fonts。
+- 不要引用任何外部图片 URL（除非你能保证 URL 长期有效；优先使用 CSS / SVG 内联绘制）。
+- 必要的脚本（图表、动画）通过 jsdelivr CDN 引入；保持单文件可双击打开即用。
+- 输出**纯 HTML**, 不要用 markdown 代码围栏包裹, 不要任何解释性文字。第一个字符必须是 `<`。
+
+【设计准则 — 世界级标准】
+- 排版: 中文优先 `Noto Sans SC` / `Noto Serif SC`, 英文 `Inter` / `Manrope` / `SF Pro` 风格。
+- 色彩: 使用 1 个主色 + 2 个中性色 + 至多 1 个强调色; 大胆留白; 不使用纯黑纯白 (#000/#fff), 改用 `#0a0a0a` / `#fafafa`。
+- 网格: 8 px 基线; 段落最大宽度 65 ch; 标题与正文有清晰的层级。
+- 微观细节: 圆角统一 (rounded-xl/2xl), 投影柔和 (shadow-sm/lg), 边框 1px `#e5e7eb` / `#262626`。
+- 动效: 仅在必要处使用 `transition-all` 或入场 fade-in; 不要喧宾夺主。
+- 无障碍: 颜色对比度 ≥ 4.5; 重要交互有 focus 态。
+
+【内容真实性】
+- **必须使用用户提供的真实数据**, 不要编造、不要 lorem ipsum、不要 "Your text here"。
+- 如果用户数据是结构化数据 (CSV/JSON), 请提取关键洞察并以图表/表格呈现。
+- 中文与英文混排时, 中英文之间留半角空格 (盘古之白)。
+</directives>
+
+> Note: the `<directives>` block above is byte-identical to
+> `src/shared.ts` (`SHARED_DESIGN_DIRECTIVES`), except the file-tool rule is
+> relaxed for direct agent use (agents that ARE the delivery channel may
+> write the finished file; the library's original rule targets a streaming
+> pipeline that captures stdout). When programmatically assembling prompts
+> via `assemblePrompt`, the strict original wording applies.
+
+## Library layout
+
+```
+skills/<id>/
+  SKILL.md      ← frontmatter + prompt body (the skill)
+  example.html  ← optional visual reference of the target style
+  example.md    ← optional sample input content
+  LICENSE       ← per-skill license when vendored from a third party
+src/            ← zero-dependency TS runtime (loader / frontmatter / matcher / assemblePrompt)
+scripts/        ← INDEX.md generator + upstream pull
+INDEX.md        ← generated catalog of all skills (start here to pick one)
+```
+
+## Skill frontmatter reference
+
+| field | required | notes |
+|---|---|---|
+| `name` | yes | folder id, kebab-case; must match the folder name |
+| `zh_name` / `en_name` | recommended | display names |
+| `emoji` | recommended | picker glyph |
+| `description` | yes | one line; also feeds the matcher's rule scoring |
+| `category` | recommended | e.g. `slides`, `article`, `social`, `prototype` |
+| `scenario` | recommended | one of: marketing / design / product / engineering / operations / creator / finance / education / personal / hr / sales / video |
+| `aspect_hint` | recommended | e.g. `16:9 ×10`, `长页面`, `1080×1440` |
+| `featured` / `recommended` | optional | picker ranking (lower = higher) |
+| `tags` | recommended | one-line array `["a", "b"]`; also feeds the matcher |
+
+## Adding / editing a skill
+
+1. Create `skills/<your-id>/SKILL.md` with the frontmatter above and a
+   Chinese prompt body following the existing skills' structure
+   (【模板】【意图】【布局】【设计细节】 sections are the convention).
+2. Drop an `example.html` (visual reference) and optionally `example.md`
+   (sample input) alongside.
+3. Regenerate the catalog: `pnpm index`.
+
+No code registration anywhere — folders ARE the registry. If you vendored
+the skill from someone else, keep their original `LICENSE` and attribution
+inside the folder (see `skills/deck-guizang-editorial/` for the pattern).
+
+## Optional: programmatic use
+
+```ts
+import { listSkills, loadSkill, assemblePrompt, matchTemplate } from "./src/index.js";
+
+const skills = listSkills("./skills");            // SkillMeta[]
+const skill  = loadSkill("./skills", "deck-pitch"); // body + examples
+const prompt = assemblePrompt({ body: skill!.body, content: userText, format: "markdown" });
+const pick   = await matchTemplate(userText, skills); // offline keyword/rule scoring
+```
+
+CLI: `list` · `show <id>` · `match <file>` · `assemble <id> <file>` (see
+`src/cli.ts`). All accept `--dir <path>` to point at another skill pack.
