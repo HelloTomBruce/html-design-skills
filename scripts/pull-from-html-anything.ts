@@ -44,18 +44,49 @@ const targetIds = new Set(
     .map((e) => e.name),
 );
 
+/** Recursive file-list + content comparison, so identical folders are left
+ *  untouched and the report reflects real changes only. */
+function dirEquals(a: string, b: string): boolean {
+  const walk = (dir: string): Map<string, Buffer> => {
+    const out = new Map<string, Buffer>();
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        for (const [rel, buf] of walk(p)) out.set(path.join(ent.name, rel), buf);
+      } else if (ent.isFile()) {
+        out.set(ent.name, fs.readFileSync(p));
+      }
+    }
+    return out;
+  };
+  const A = walk(a);
+  const B = walk(b);
+  if (A.size !== B.size) return false;
+  for (const [rel, buf] of A) {
+    const other = B.get(rel);
+    if (!other || !buf.equals(other)) return false;
+  }
+  return true;
+}
+
 let added = 0;
 let updated = 0;
+let unchanged = 0;
 for (const id of sourceIds) {
   const src = path.join(source, id);
   const dst = path.join(target, id);
   const exists = targetIds.has(id);
+  if (exists && dirEquals(src, dst)) {
+    unchanged++;
+    continue;
+  }
   fs.rmSync(dst, { recursive: true, force: true });
   fs.cpSync(src, dst, { recursive: true });
   if (exists) updated++;
   else added++;
   console.log(`  ${exists ? "updated" : "added   "}  ${id}`);
 }
+if (unchanged > 0) console.log(`  unchanged  ${unchanged} skills (identical to upstream)`);
 
 const removed: string[] = [...targetIds].filter((id) => !sourceIds.has(id));
 for (const id of removed) {
@@ -68,7 +99,7 @@ for (const id of removed) {
 }
 
 console.log(
-  `\n${sourceIds.size} upstream skills → ${added} added, ${updated} updated` +
+  `\n${sourceIds.size} upstream skills → ${added} added, ${updated} updated, ${unchanged} unchanged` +
     (removed.length ? `, ${removed.length} local-only${prune ? " (pruned)" : " (kept)"}` : "") +
     ".\nRegenerate the catalog with: pnpm index",
 );
