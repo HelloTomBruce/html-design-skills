@@ -6,6 +6,7 @@
  *   html-design-skills show <id>                # print one skill's prompt body
  *   html-design-skills match <file>             # auto-pick a skill for content
  *   html-design-skills assemble <id> <file>     # print the final agent prompt
+ *   html-design-skills install-skill [dir]      # install the agent wrapper skill (default ~/.agents/skills)
  *
  * All commands accept `--dir <path>` to point at a different skills folder
  * (default: this repo's bundled `skills/`). `match` runs offline keyword +
@@ -16,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { bundledSkillsDir, listSkills, loadSkill, matchTemplate, assemblePrompt } from "./index.js";
+import { installAgentSkill } from "./install.js";
 
 function usage(): string {
   return `html-design-skills — agent-ready HTML design skills
@@ -25,12 +27,14 @@ Usage:
   html-design-skills show <id> [--dir <skillsDir>]
   html-design-skills match <file> [--dir <skillsDir>]
   html-design-skills assemble <id> <file> [--dir <skillsDir>] [--format <fmt>]
+  html-design-skills install-skill [dir]
 
 Commands:
-  list       List every skill (id, emoji, name, scenario, tags)
-  show       Print one skill's SKILL.md prompt body
-  match      Auto-pick the best skill for a content file (offline scoring)
-  assemble   Print the final prompt: shared design directives + skill body + content`;
+  list           List every skill (id, emoji, name, scenario, tags)
+  show           Print one skill's SKILL.md prompt body
+  match          Auto-pick the best skill for a content file (offline scoring)
+  assemble       Print the final prompt: shared design directives + skill body + content
+  install-skill  Install the agent wrapper skill as <dir>/html-design-skills/SKILL.md (default ~/.agents/skills)`;
 }
 
 function parseArgs(argv: string[]): {
@@ -133,6 +137,21 @@ export async function main(argv: string[]): Promise<void> {
     }
     const content = readContent(file);
     process.stdout.write(assemblePrompt({ body: skill.body, content, format: format ?? "markdown" }));
+    return;
+  }
+
+  if (command === "install-skill") {
+    const dir = positional[1];
+    try {
+      const { target, action } = installAgentSkill(dir);
+      console.log(`${action}: ${target}`);
+      if (action !== "unchanged") {
+        console.log(`agents scanning this skills dir will now auto-use the library on layout/rendering requests.`);
+      }
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 1;
+    }
     return;
   }
 

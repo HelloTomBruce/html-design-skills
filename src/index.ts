@@ -17,6 +17,11 @@ export {
   assemblePrompt,
 } from "./shared.js";
 export {
+  agentSkillPath,
+  installAgentSkill,
+  type InstallSkillResult,
+} from "./install.js";
+export {
   SCENARIO_KEYS,
   SCENARIO_LABELS,
   SCENARIO_ORDER,

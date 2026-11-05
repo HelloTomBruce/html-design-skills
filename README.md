@@ -27,6 +27,17 @@ npm i html-design-skills
 
 仅凭 AGENTS.md + 任意一个 `SKILL.md` 即可拼出完整可用的 prompt，**不需要运行任何代码**。
 
+### 作为可安装的 Agent Skill
+
+本仓库自带一个 agent skills 格式的包装技能 [`agent-skill/SKILL.md`](agent-skill/SKILL.md)（随 npm 包分发），教会 agent **何时、如何**使用本 CLI（npx 免安装 → `match` 选模板 → `assemble` 组装 prompt → 输出单文件 HTML）。一条命令安装（内容比对幂等：已装且相同则跳过）：
+
+```bash
+npx html-design-skills install-skill                    # 默认装到 ~/.agents/skills
+npx html-design-skills install-skill ~/.claude/skills   # 或任何 agent 技能目录
+```
+
+装好后 agent 在收到"把这份内容做成 PPT / 海报 / 小红书卡"类需求时会自动触发该技能。
+
 ## CLI 用法
 
 ```bash
@@ -35,6 +46,8 @@ html-design-skills show deck-pitch             # 打印某技能的 prompt 正�
 html-design-skills match resume.md             # 按内容自动匹配技能（离线关键词+规则评分）
 cat notes.md | html-design-skills match -      # stdin 管道
 html-design-skills assemble deck-pitch content.md > prompt.txt   # 输出最终 agent prompt
+html-design-skills install-skill               # 安装 agent 包装技能到 ~/.agents/skills（幂等）
+html-design-skills install-skill ~/.claude/skills   # 装到其他 agent 技能目录
 ```
 
 所有命令支持 `--dir <path>` 指向其他技能包；`assemble` 支持 `--format <fmt>`（默认 markdown）。开发期可直接 `node dist/cli.js`（先 `pnpm build`）或 `npx tsx src/cli.ts`。

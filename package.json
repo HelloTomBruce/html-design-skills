@@ -32,6 +32,7 @@
   "files": [
     "dist",
     "skills",
+    "agent-skill",
     "AGENTS.md",
     "INDEX.md",
     "README.md"
