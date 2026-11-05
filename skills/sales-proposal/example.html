@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>麦香村 · 智能排班系统提案 — 班加科技</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #faf9f7;
+    --ink: #1c1c1a;
+    --navy: #1e3a5f;
+    --copper: #a9702f;
+    --hairline: #e5e1da;
+    --muted: #6b6862;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: 'Noto Sans SC', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.03 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  header, section, footer { position: relative; z-index: 1; }
+  #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--copper); z-index: 50; }
+  .serif { font-family: 'Noto Serif SC', serif; }
+  .num { font-family: 'Fraunces', serif; font-variant-numeric: tabular-nums; }
+  .section-label { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .hairline { border-top: 1px solid var(--hairline); }
+  .page-head {
+    font-size: 11px; letter-spacing: .12em; color: var(--muted);
+    display: flex; justify-content: space-between;
+    border-bottom: 1px solid var(--hairline); padding-bottom: 10px; margin-bottom: 40px;
+  }
+  .watermark {
+    position: absolute; right: -1rem; bottom: -2rem; z-index: -1;
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: clamp(8rem, 20vw, 16rem);
+    line-height: 1; color: transparent; -webkit-text-stroke: 1px rgba(30,58,95,.1);
+    user-select: none; letter-spacing: .02em;
+  }
+  .quote-mark { font-family: 'Fraunces', serif; font-size: 4rem; line-height: 1; color: var(--copper); }
+  .tag { display: inline-block; font-size: 11px; letter-spacing: .05em; padding: 2px 10px; border-radius: 9999px;
+    border: 1px solid var(--hairline); color: var(--muted); }
+  .tier-rec { border: 2px solid var(--navy) !important; box-shadow: 0 16px 40px rgba(30,58,95,.12); }
+  /* 推荐档: 独立 reveal 通道, 升得更高并带延迟 */
+  .js .tier-card { opacity: 0; transform: translateY(34px);
+    transition: opacity .8s ease .35s, transform .95s cubic-bezier(.22,1,.36,1) .35s, box-shadow .95s ease .35s; }
+  .js .in .tier-card { opacity: 1; transform: translateY(-8px); }
+  .badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: #faf9f7; font-size: 12px; letter-spacing: .1em;
+    padding: 4px 14px; border-radius: 9999px; }
+  .js .badge { opacity: 0; transform: translateX(-50%) scale(.5);
+    transition: opacity .5s ease 1s, transform .5s cubic-bezier(.34,1.56,.64,1) 1s; }
+  .js .in .badge { opacity: 1; transform: translateX(-50%) scale(1); }
+  /* 章节标题下划线生长 */
+  .uline { position: relative; display: inline-block; }
+  .uline::after { content: ""; position: absolute; left: 0; bottom: -8px; height: 3px; width: 64px;
+    background: var(--copper); border-radius: 2px;
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .9s cubic-bezier(.22,1,.36,1) .35s; }
+  .in .uline::after { transform: scaleX(1); }
+  /* 阶段连接线生长 */
+  .phase-line { height: 2px; background: var(--hairline); border-radius: 2px;
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 1.1s cubic-bezier(.22,1,.36,1) .25s; }
+  .in .phase-line { transform: scaleX(1); }
+  /* 遮罩标题 */
+  .mask-line { display: block; overflow: hidden; }
+  .js .mask-line > span { display: inline-block; transform: translateY(110%);
+    transition: transform 1s cubic-bezier(.22,1,.36,1); transition-delay: var(--d, 0s); }
+  .js .in .mask-line > span { transform: none; }
+  /* before→after 数字变形时箭头提示 */
+  .morph-arrow { color: var(--copper); font-weight: 600; }
+  /* 动效: 单次触发 */
+  .js .rv { opacity: 0; transform: translateY(22px);
+    transition: opacity .8s ease, transform .8s cubic-bezier(.22,1,.36,1); transition-delay: var(--d, 0s); }
+  .js .in .rv, .js .rv.in { opacity: 1; transform: none; }
+  .lift { transition: transform .35s ease, box-shadow .35s ease; }
+  .lift:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(28,28,26,.06); }
+  @media (prefers-reduced-motion: reduce) {
+    .js .rv, .js .mask-line > span, .js .badge, .uline::after, .phase-line, .js .tier-card { transition: none !important; }
+  }
+  @media print {
+    body { background: #fff; }
+    body::before, #progress, .watermark { display: none; }
+    .js .rv, .js .mask-line > span { opacity: 1 !important; transform: none !important; }
+    .js .badge { opacity: 1 !important; transform: translateX(-50%) !important; }
+    .js .tier-rec { transform: translateY(-8px); }
+    .uline::after, .phase-line { transform: scaleX(1) !important; transition: none; }
+    .page { page-break-before: always; }
+    .cover { page-break-after: always; page-break-before: avoid; }
+    .tier-rec { box-shadow: none; }
+    @page { size: A4; margin: 14mm; }
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<!-- ═══════════ 封面 ═══════════ -->
+<header class="cover relative max-w-4xl mx-auto px-10 pt-28 pb-20 min-h-[90vh] flex flex-col">
+  <div class="watermark num" aria-hidden="true">85</div>
+  <p class="section-label rv" style="--d:.05s">Proposal · 商务提案 · 2025-12</p>
+  <div class="flex-1 flex flex-col justify-center py-16">
+    <h1 class="serif font-black leading-tight text-5xl md:text-6xl mb-6">
+      <span class="mask-line" style="--d:.15s"><span>麦香村连锁餐饮</span></span>
+      <span class="mask-line" style="--d:.3s"><span style="color:var(--navy)">智能排班系统建设方案</span></span>
+    </h1>
+    <p class="rv text-lg max-w-[65ch] leading-relaxed" style="--d:.3s; color:var(--muted)">
+      让 85 家门店的店长, 把每周 4 小时的排班时间还给门店经营。
+    </p>
+  </div>
+  <div class="hairline pt-6 flex flex-wrap gap-x-10 gap-y-3 text-sm rv" style="--d:.45s; color:var(--muted)">
+    <span>呈递: <span class="font-medium" style="color:var(--ink)">麦香村连锁餐饮 · 运营部</span></span>
+    <span>提案方: <span class="font-medium" style="color:var(--ink)">班加科技</span></span>
+    <span>2025-12 · 提案有效期 【待补】</span>
+  </div>
+</header>
+
+<!-- ═══════════ 1. 执行摘要 ═══════════ -->
+<section class="page max-w-4xl mx-auto px-10 py-16">
+  <div class="page-head"><span>麦香村 · 智能排班系统提案</span><span>01 · 执行摘要</span></div>
+  <p class="section-label mb-3 rv">Executive Summary · 执行摘要</p>
+  <h2 class="serif font-bold text-3xl mb-12 rv uline" style="--d:.1s">一页看懂这份提案</h2>
+
+  <div class="rv space-y-4 max-w-[65ch] mb-12" style="--d:.15s">
+    <p class="leading-relaxed"><strong>痛点:</strong> 85 家门店靠店长手工 Excel 排班, 人力成本占营收 32%, 高于行业标杆 5 个百分点, 且已出现劳动监察投诉。</p>
+    <p class="leading-relaxed"><strong>方案:</strong> 以客流预测驱动的智能排班系统, 10 家店试点 6 周验证后全量推广。</p>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-5 mb-12">
+    <div class="rv lift rounded-xl border p-6" style="--d:.2s; border-color:var(--hairline)">
+      <p class="num text-4xl font-bold mb-2" style="color:var(--navy)">4h → 40min</p>
+      <p class="text-sm" style="color:var(--muted)">单店每周排班耗时, 释放店长精力</p>
+    </div>
+    <div class="rv lift rounded-xl border p-6" style="--d:.28s; border-color:var(--hairline)">
+      <p class="num text-4xl font-bold mb-2" style="color:var(--navy)"><span class="count" data-from="0" data-to="-2.7" data-decimals="1" data-suffix="pp">0pp</span></p>
+      <p class="text-sm" style="color:var(--muted)">人力成本占比目标 (参照同行业案例实绩)</p>
+    </div>
+    <div class="rv lift rounded-xl border p-6" style="--d:.36s; border-color:var(--hairline)">
+      <p class="num text-4xl font-bold mb-2" style="color:var(--navy)">0 起</p>
+      <p class="text-sm" style="color:var(--muted)">超时加班投诉目标, 合规预警兜底</p>
+    </div>
+  </div>
+
+  <div class="rv rounded-xl p-6 flex flex-wrap items-center justify-between gap-4" style="--d:.42s; background:var(--navy); color:#faf9f7">
+    <div>
+      <p class="text-sm opacity-80 mb-1">推荐方案 · 专业版</p>
+      <p class="num text-2xl font-bold">¥580 <span class="text-sm font-normal opacity-80">/ 店 / 月</span><span class="text-sm font-normal opacity-80"> + 一次性实施费 ¥50,000</span></p>
+    </div>
+    <div class="text-sm leading-relaxed opacity-90">
+      下一步: 建议于 <strong>12 月 15 日经营会</strong>前确认试点范围, 1 月初启动 10 店试点。
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 2. 现状与痛点 ═══════════ -->
+<section class="page hairline max-w-4xl mx-auto px-10 py-16">
+  <div class="page-head"><span>麦香村 · 智能排班系统提案</span><span>02 · 现状与痛点</span></div>
+  <p class="section-label mb-3 rv">Your Situation · 我们理解的现状</p>
+  <h2 class="serif font-bold text-3xl mb-4 rv uline" style="--d:.1s">先讲我们听到的</h2>
+
+  <blockquote class="rv pl-8 py-2 mb-12 max-w-[65ch]" style="--d:.15s; border-left: 3px solid var(--copper)">
+    <span class="quote-mark">"</span>
+    <p class="serif text-2xl leading-relaxed -mt-6" style="color:var(--navy)">每周一排班, 店长们都在骂街。</p>
+    <cite class="text-sm not-italic mt-2 block" style="color:var(--muted)">—— 麦香村运营总监, 2025-11 拜访纪要</cite>
+  </blockquote>
+
+  <div class="space-y-5 max-w-[65ch]">
+    <div class="rv rounded-xl border p-6" style="--d:.2s; border-color:var(--hairline)">
+      <p class="font-medium mb-1">① 排班占据店长核心时间</p>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">85 家门店全部依赖店长手工 Excel 排班, 平均每家店每周耗费 <span class="num font-medium" style="color:var(--ink)">4 小时</span>——这是店长本可用于现场管理的时间。</p>
+    </div>
+    <div class="rv rounded-xl border p-6" style="--d:.26s; border-color:var(--hairline)">
+      <p class="font-medium mb-1">② 人力成本高于行业标杆</p>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">人力成本占营收 <span class="num font-medium" style="color:var(--ink)">32%</span>, 行业标杆约 27%。高峰缺人、低峰冗余, 排班准确性全凭店长个人经验。</p>
+    </div>
+    <div class="rv rounded-xl border p-6" style="--d:.32s; border-color:var(--hairline)">
+      <p class="font-medium mb-1">③ 工时合规已亮红灯</p>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">小时工占比高、流动性大; 上月已有 <span class="num font-medium" style="color:var(--ink)">3 家门店</span>因超时加班被投诉至劳动监察。</p>
+    </div>
+    <div class="rv rounded-xl border p-6" style="--d:.38s; border-color:var(--hairline)">
+      <p class="font-medium mb-1">④ 总部看不到实时人效</p>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">各店人效数据滞后半个月, 总部经营决策缺乏及时依据。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 3. 解决方案 ═══════════ -->
+<section class="page hairline max-w-4xl mx-auto px-10 py-16">
+  <div class="page-head"><span>麦香村 · 智能排班系统提案</span><span>03 · 解决方案</span></div>
+  <p class="section-label mb-3 rv">Solution · 解决方案</p>
+  <h2 class="serif font-bold text-3xl mb-4 rv uline" style="--d:.1s">四个模块, 对四个痛点</h2>
+  <p class="rv max-w-[65ch] mb-12 leading-relaxed" style="--d:.15s; color:var(--muted)">以历史客流预测为驱动, 覆盖"排班 → 合规 → 协同 → 经营"全链路。每个模块标注它解决的具体痛点。</p>
+
+  <div class="space-y-8">
+    <div class="rv rounded-xl border p-8" style="--d:.2s; border-color:var(--hairline)">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="num text-3xl font-bold" style="color:var(--copper)">A</span>
+        <h3 class="font-bold text-lg">智能排班引擎</h3>
+        <span class="tag">解决痛点 ①②</span>
+      </div>
+      <p class="text-sm leading-relaxed max-w-[65ch]" style="color:var(--muted)">基于各店历史客流数据自动生成班表, 店长从"从零排"变为"微调确认"。交付物: 排班引擎 + 店长工作台。</p>
+    </div>
+    <div class="rv rounded-xl border p-8" style="--d:.26s; border-color:var(--hairline)">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="num text-3xl font-bold" style="color:var(--copper)">B</span>
+        <h3 class="font-bold text-lg">工时合规预警</h3>
+        <span class="tag">解决痛点 ③</span>
+      </div>
+      <p class="text-sm leading-relaxed max-w-[65ch]" style="color:var(--muted)">对接考勤数据, 员工工时临近法定上限时自动预警店长与区域经理, 把合规问题拦在投诉之前。交付物: 预警规则引擎 + 预警通知流。</p>
+    </div>
+    <div class="rv rounded-xl border p-8" style="--d:.32s; border-color:var(--hairline)">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="num text-3xl font-bold" style="color:var(--copper)">C</span>
+        <h3 class="font-bold text-lg">员工端小程序</h3>
+        <span class="tag">解决痛点 ①③</span>
+      </div>
+      <p class="text-sm leading-relaxed max-w-[65ch]" style="color:var(--muted)">员工自助查班表、发起换班申请、确认工时, 减少店长沟通成本, 提升小时工留存。交付物: 微信小程序。</p>
+    </div>
+    <div class="rv rounded-xl border p-8" style="--d:.38s; border-color:var(--hairline)">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="num text-3xl font-bold" style="color:var(--copper)">D</span>
+        <h3 class="font-bold text-lg">总部经营看板</h3>
+        <span class="tag">解决痛点 ④</span>
+      </div>
+      <p class="text-sm leading-relaxed max-w-[65ch]" style="color:var(--muted)">各店人效、人力成本占比、出勤率实时可见, 总部决策从"看半月前的报表"变为"看此刻的数据"。交付物: 总部 BI 看板。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 4. 实施计划 ═══════════ -->
+<section class="page hairline max-w-4xl mx-auto px-10 py-16">
+  <div class="page-head"><span>麦香村 · 智能排班系统提案</span><span>04 · 实施计划</span></div>
+  <p class="section-label mb-3 rv">Rollout Plan · 实施计划</p>
+  <h2 class="serif font-bold text-3xl mb-12 rv uline" style="--d:.1s">先试点, 再推广, 后固化</h2>
+
+  <div class="phase-line mb-6"></div>
+  <div class="grid md:grid-cols-3 gap-5 mb-14">
+    <div class="rv rounded-xl border p-7" style="--d:.4s; border-color:var(--hairline)">
+      <p class="num text-sm font-bold mb-1" style="color:var(--copper)">PHASE 1 · 第 1-6 周</p>
+      <p class="font-bold mb-2">10 店试点</p>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">选择 10 家有代表性的门店上线全模块, 每周复盘排班准确率与店长反馈。里程碑: 试点验收报告。</p>
+    </div>
+    <div class="rv rounded-xl border p-7" style="--d:.23s; border-color:var(--hairline)">
+      <p class="num text-sm font-bold mb-1" style="color:var(--copper)">PHASE 2 · 第 7-14 周</p>
+      <p class="font-bold mb-2">85 店全量推广</p>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">按区域分批切换, 每批含培训与驻场支持。里程碑: 全部门店停用 Excel 排班。</p>
+    </div>
+    <div class="rv rounded-xl border p-7" style="--d:.31s; border-color:var(--hairline)">
+      <p class="num text-sm font-bold mb-1" style="color:var(--copper)">PHASE 3 · 第 15 周起</p>
+      <p class="font-bold mb-2">运营固化</p>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">转入常态运营, 月度人效回顾会, 持续优化预测模型。里程碑: 首次季度人效报告。</p>
+    </div>
+  </div>
+
+  <h3 class="rv serif font-bold text-xl mb-6" style="--d:.35s">双方职责</h3>
+  <div class="rv overflow-hidden rounded-xl border" style="--d:.4s; border-color:var(--hairline)">
+    <table class="w-full text-sm">
+      <thead>
+        <tr style="background:var(--navy); color:#faf9f7">
+          <th class="text-left px-5 py-3 font-medium">阶段</th>
+          <th class="text-left px-5 py-3 font-medium">班加科技</th>
+          <th class="text-left px-5 py-3 font-medium">麦香村</th>
+        </tr>
+      </thead>
+      <tbody style="color:var(--muted)">
+        <tr class="border-t rv" style="--d:.1s; border-color:var(--hairline)">
+          <td class="px-5 py-3 font-medium" style="color:var(--ink)">试点期</td>
+          <td class="px-5 py-3">部署系统、驻场陪跑、周度复盘</td>
+          <td class="px-5 py-3">指定试点门店、提供历史客流与考勤数据接口</td>
+        </tr>
+        <tr class="border-t rv" style="--d:.2s; border-color:var(--hairline)">
+          <td class="px-5 py-3 font-medium" style="color:var(--ink)">推广期</td>
+          <td class="px-5 py-3">分批培训、切换支持、问题响应</td>
+          <td class="px-5 py-3">组织店长参训、区域经理督导切换</td>
+        </tr>
+        <tr class="border-t rv" style="--d:.3s; border-color:var(--hairline)">
+          <td class="px-5 py-3 font-medium" style="color:var(--ink)">运营期</td>
+          <td class="px-5 py-3">系统运维、模型迭代、季度报告</td>
+          <td class="px-5 py-3">月度人效回顾会出席、反馈闭环</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════ 5. 报价 ═══════════ -->
+<section class="page hairline max-w-4xl mx-auto px-10 py-16">
+  <div class="page-head"><span>麦香村 · 智能排班系统提案</span><span>05 · 商务报价</span></div>
+  <p class="section-label mb-3 rv">Investment · 商务报价</p>
+  <h2 class="serif font-bold text-3xl mb-12 rv uline" style="--d:.1s">三个档位, 按需选择</h2>
+
+  <div class="grid md:grid-cols-3 gap-5 items-start mb-10">
+    <div class="rv lift rounded-xl border p-7" style="--d:.15s; border-color:var(--hairline)">
+      <p class="font-bold mb-1">标准版</p>
+      <p class="num text-4xl font-bold my-4" style="color:var(--navy)">¥380<span class="text-base font-normal" style="color:var(--muted)"> / 店 / 月</span></p>
+      <ul class="text-sm space-y-2 mt-4" style="color:var(--muted)">
+        <li>✓ 智能排班引擎</li>
+        <li>✓ 员工端小程序</li>
+        <li class="opacity-40">— 工时合规预警</li>
+        <li class="opacity-40">— 总部经营看板</li>
+      </ul>
+    </div>
+    <div class="tier-card tier-rec relative rounded-xl border p-7" style="border-color:var(--hairline); background:#fff">
+      <span class="badge">推荐</span>
+      <p class="font-bold mb-1">专业版</p>
+      <p class="num text-4xl font-bold my-4" style="color:var(--copper)">¥580<span class="text-base font-normal" style="color:var(--muted)"> / 店 / 月</span></p>
+      <ul class="text-sm space-y-2 mt-4" style="color:var(--muted)">
+        <li>✓ 智能排班引擎</li>
+        <li>✓ 员工端小程序</li>
+        <li>✓ 工时合规预警</li>
+        <li>✓ 总部经营看板</li>
+      </ul>
+    </div>
+    <div class="rv lift rounded-xl border p-7" style="--d:.31s; border-color:var(--hairline)">
+      <p class="font-bold mb-1">旗舰版</p>
+      <p class="num text-4xl font-bold my-4" style="color:var(--navy)">¥780<span class="text-base font-normal" style="color:var(--muted)"> / 店 / 月</span></p>
+      <ul class="text-sm space-y-2 mt-4" style="color:var(--muted)">
+        <li>✓ 专业版全部功能</li>
+        <li>✓ ERP / API 深度对接</li>
+        <li>✓ 专属客户成功经理</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="rv rounded-xl p-6 text-sm leading-relaxed" style="--d:.3s; background:#f3f1ec; color:var(--muted)">
+    <p>口径说明: 订阅费按门店数计费 (当前 85 家), 按年签约; 一次性实施费 ¥50,000 (含试点期驻场陪跑与全员培训), 与订阅费独立。</p>
+    <p class="mt-2">参照系: 专业版约合每店每天 ¥19——低于一次超时加班投诉的处理成本。</p>
+  </div>
+</section>
+
+<!-- ═══════════ 6. 案例与资质 ═══════════ -->
+<section class="page hairline max-w-4xl mx-auto px-10 py-16">
+  <div class="page-head"><span>麦香村 · 智能排班系统提案</span><span>06 · 案例与资质</span></div>
+  <p class="section-label mb-3 rv">Proof · 同行业实绩</p>
+  <h2 class="serif font-bold text-3xl mb-12 rv uline" style="--d:.1s">结果, 用数字讲</h2>
+
+  <div class="grid md:grid-cols-2 gap-5 mb-14">
+    <div class="rv lift rounded-xl border p-8" style="--d:.15s; border-color:var(--hairline)">
+      <p class="font-bold mb-1">捞月火锅 <span class="text-sm font-normal" style="color:var(--muted)">· 120 家门店 · 使用 8 个月</span></p>
+      <div class="mt-5 space-y-4">
+        <div>
+          <p class="num text-3xl font-bold" style="color:var(--navy)"><span class="count" data-from="30.5" data-to="27.8" data-decimals="1" data-suffix="%">30.5%</span> <span class="morph-arrow">↓</span></p>
+          <p class="text-sm" style="color:var(--muted)">人力成本占营收比</p>
+        </div>
+        <div>
+          <p class="num text-3xl font-bold" style="color:var(--navy)">4h <span class="morph-arrow">→</span> 40min</p>
+          <p class="text-sm" style="color:var(--muted)">单店每周排班耗时</p>
+        </div>
+      </div>
+    </div>
+    <div class="rv lift rounded-xl border p-8" style="--d:.23s; border-color:var(--hairline)">
+      <p class="font-bold mb-1">西北馍王 <span class="text-sm font-normal" style="color:var(--muted)">· 60 家门店</span></p>
+      <div class="mt-5 space-y-4">
+        <div>
+          <p class="num text-3xl font-bold" style="color:var(--navy)"><span class="count" data-from="3" data-to="0" data-decimals="0" data-suffix=" 起">3 起</span> <span class="morph-arrow">↓</span></p>
+          <p class="text-sm" style="color:var(--muted)">月均超时加班投诉</p>
+        </div>
+        <div>
+          <p class="num text-3xl font-bold" style="color:var(--navy)"><span class="count" data-from="0" data-to="-3" data-decimals="0" data-suffix="pp">0pp</span></p>
+          <p class="text-sm" style="color:var(--muted)">员工月流失率</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="rv serif font-bold text-xl mb-6" style="--d:.28s">安全与合规资质</h3>
+  <div class="rv flex flex-wrap gap-3" style="--d:.33s">
+    <span class="tag">等保三级</span>
+    <span class="tag">ISO 27001 信息安全管理体系</span>
+    <span class="tag">数据存储于境内合规机房 【待补: 机房详情】</span>
+  </div>
+</section>
+
+<!-- ═══════════ 7. 附录 ═══════════ -->
+<section class="page hairline max-w-4xl mx-auto px-10 py-16">
+  <div class="page-head"><span>麦香村 · 智能排班系统提案</span><span>07 · 附录</span></div>
+  <p class="section-label mb-3 rv">Appendix · 附录</p>
+  <h2 class="serif font-bold text-3xl mb-12 rv uline" style="--d:.1s">条款与联系</h2>
+
+  <div class="space-y-6 max-w-[65ch]">
+    <div class="rv" style="--d:.15s">
+      <p class="font-medium mb-2">商务条款</p>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">合同期、付款账期、服务等级协议 (SLA)、违约与退出条款 【待补: 法务确认后附上】</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <p class="font-medium mb-2">联系人</p>
+      <p class="text-sm leading-relaxed" style="color:var(--muted)">班加科技 · 客户成功部 【待补: 姓名 / 电话 / 邮箱】</p>
+    </div>
+  </div>
+
+  <div class="rv hairline mt-14 pt-6 text-sm" style="--d:.25s; color:var(--muted)">
+    <p class="font-medium mb-2" style="color:var(--ink)">Evidence gaps · 待补信息</p>
+    <ul class="list-disc pl-5 space-y-1 text-sm">
+      <li>商务条款与 SLA 细节 (法务确认)</li>
+      <li>联系人信息</li>
+      <li>数据机房合规详情</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="max-w-4xl mx-auto px-10 pb-14 flex justify-between text-sm" style="color:var(--muted)">
+  <span>班加科技 · 呈递麦香村连锁餐饮</span>
+  <span>提案有效期 【待补】</span>
+</footer>
+
+<script>
+  document.body.classList.add('js');
+  const progressBar = document.getElementById('progress');
+  addEventListener('scroll', () => {
+    const h = document.documentElement;
+    progressBar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+  }, { passive: true });
+
+  /* before→after 变形计数: 数字本身演示"进步" */
+  function morph(el) {
+    const from = parseFloat(el.dataset.from ?? 0);
+    const to = parseFloat(el.dataset.to ?? 0);
+    const dec = +(el.dataset.decimals || 0);
+    const suffix = el.dataset.suffix || '';
+    const t0 = performance.now(), dur = 1500;
+    (function tick(t) {
+      const p = Math.min((t - t0) / dur, 1);
+      const v = from + (to - from) * (1 - Math.pow(1 - p, 3));
+      el.textContent = v.toFixed(dec) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add('in');
+      e.target.querySelectorAll('.count').forEach(c => {
+        if (!c.dataset.done) { c.dataset.done = 1; morph(c); }
+      });
+      io.unobserve(e.target);
+    }
+  }, { threshold: 0.12 });
+  document.querySelectorAll('header, section').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

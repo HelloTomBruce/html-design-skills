@@ -82,6 +82,7 @@ skills/<id>/
   SKILL.md      ← frontmatter + prompt body (the skill)
   example.html  ← optional visual reference of the target style
   example.md    ← optional sample input content
+  DESIGN.md     ← optional design rationale (原则/灵感/方法论, 见下)
 src/            ← zero-dependency TS runtime (loader / frontmatter / matcher / assemblePrompt)
 scripts/        ← INDEX.md generator + upstream pull
 INDEX.md        ← generated catalog of all skills (start here to pick one)
@@ -114,7 +115,14 @@ your own.
    (【模板】【意图】【布局】【设计细节】 sections are the convention).
 2. Drop an `example.html` (visual reference) and optionally `example.md`
    (sample input) alongside.
-3. Regenerate the catalog: `pnpm index`.
+3. Write `DESIGN.md` — the design rationale, for humans learning from the
+   library. Five sections: ① 读者与场景洞察 (who reads it / in what
+   situation / what decision follows) ② 参考系与灵感来源 (what to borrow,
+   what to avoid) ③ 从场景推导设计原则 ④ 具体决策 × 原则映射 (every visual
+   decision must trace back to a principle) ⑤ 可复用的方法论沉淀 (heuristics
+   that transfer to other templates). See `skills/doc-annual-review/DESIGN.md`
+   for the reference example.
+4. Regenerate the catalog: `pnpm index`.
 
 No code registration anywhere — folders ARE the registry. If your skill is
 inspired by someone else's work, credit them via the
