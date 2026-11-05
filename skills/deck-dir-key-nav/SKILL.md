@@ -18,3 +18,10 @@ tags: ["minimal", "kbd", "monocolor"]
 - 160px display 标题 + 4px 短粗 accent 线
 - 箭头 → 前缀的 Mono 列表
 - 左下 ← → kbd 提示 + 右下页码
+
+【运行时 — 必须内置, 不依赖外部 runtime.js】
+- 页面结构: `.deck` 容器 + `.slide` 节点; 当前页 `.is-active`, 已过页 `.is-prev` (左移 30px), 未到页右移 30px 淡出。
+- **静态兜底**: 无 JS 时所有 slide 纵向堆叠为可滚动长页 (兜底样式必须用 `body:not(.js)` 前缀门控——JS 就绪即切换为交互 deck 模式); `@media print` 全部可见分页。
+- **键盘导航** (自包含 `<script>`): `→ / PageDown / Space` 下一页, `← / PageUp` 上一页, `Shift+Space` 上翻, `Home / End` 首末页, `F` 全屏切换; 已处理按键 preventDefault 防页面滚动。
+- 深链: `#N` 定位到第 N 页, 切页时 `history.replaceState` 同步 hash。
+- UI 中画出的每一个键位提示 (kbd) 都必须有对应的真实按键处理——不许出现无功能的按键提示。

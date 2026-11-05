@@ -356,9 +356,9 @@ h4,.h4{font-size:22px;line-height:1.3;font-weight:600;margin:0 0 8px}
 
 </style>
 <style>
-/* Static-preview fallback (runtime.js is absent — keep every slide visible) */
-.deck{height:auto;min-height:100vh;overflow:visible}
-.slide{position:relative;inset:auto;opacity:1;pointer-events:auto;transform:none;height:100vh;page-break-after:always}
+/* Static-preview fallback — only when JS is absent; body.js switches to interactive swipe deck */
+body:not(.js) .deck{height:auto;min-height:100vh;overflow:visible}
+body:not(.js) .slide{position:relative;inset:auto;opacity:1;pointer-events:auto;transform:none;height:100vh;page-break-after:always}
 .deck-header,.deck-footer,.slide-number,.progress-bar,.notes-overlay,.overview{pointer-events:none}
 .notes{display:none!important}
 </style></head>
@@ -483,5 +483,81 @@ h4,.h4{font-size:22px;line-height:1.3;font-weight:600;margin:0 0 8px}
   </section>
 
 </div>
+
+<script>
+/* ── xhs-post runtime: 手机卡片式滑动 deck ──────────────────────────
+   ← 左滑(触摸) / → / Space 下一页 · → 右滑 / ← 上一页
+   Home/End 首末页 · #N 深链 · 顶部进度点 */
+(function () {
+  document.body.classList.add('js');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  if (!slides.length) return;
+  var cur = Math.max(0, slides.findIndex(function (s) { return s.classList.contains('is-active'); }));
+
+  /* 顶部进度点 */
+  var dots = document.createElement('div');
+  dots.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;' +
+    'display:flex;gap:6px;pointer-events:none';
+  slides.forEach(function (_, i) {
+    var d = document.createElement('span');
+    d.style.cssText = 'width:6px;height:6px;border-radius:999px;background:var(--border-strong,#999);' +
+      'transition:all .3s;opacity:.5';
+    dots.appendChild(d);
+  });
+  document.body.appendChild(dots);
+
+  function syncDots() {
+    Array.prototype.forEach.call(dots.children, function (d, i) {
+      d.style.background = i === cur ? 'var(--accent,#e1306c)' : 'var(--border-strong,#999)';
+      d.style.opacity = i === cur ? '1' : '.5';
+      d.style.width = i === cur ? '18px' : '6px';
+    });
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === cur && slides[cur].classList.contains('is-active')) return;
+    slides.forEach(function (s, i) {
+      s.classList.toggle('is-active', i === n);
+      s.classList.toggle('is-prev', i < n);
+    });
+    cur = n;
+    syncDots();
+    history.replaceState(null, '', '#' + (n + 1));
+  }
+
+  addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown': case ' ': e.preventDefault(); go(cur + 1); break;
+      case 'ArrowLeft': case 'PageUp': e.preventDefault(); go(cur - 1); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End': e.preventDefault(); go(slides.length - 1); break;
+    }
+  }, { passive: false });
+
+  /* 触摸滑动: 左滑 → 下一页 (对应"← 左滑 查看"), 右滑 → 上一页 */
+  var x0 = null, y0 = null;
+  addEventListener('touchstart', function (e) {
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, { passive: true });
+  addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? cur + 1 : cur - 1);
+  }, { passive: true });
+
+  /* #N 深链 (初始加载 + 同文档片段导航) */
+  function fromHash() {
+    var m = location.hash.match(/^#(\d+)$/);
+    if (m) go(+m[1] - 1);
+  }
+  fromHash();
+  addEventListener('hashchange', fromHash);
+  syncDots();
+})();
+</script>
 
 </body></html>

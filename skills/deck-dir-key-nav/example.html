@@ -230,9 +230,10 @@ h4,.h4{font-size:22px;line-height:1.3;font-weight:600;margin:0 0 8px}
 
 </style>
 <style>
-/* Static-preview fallback (runtime.js is absent — keep every slide visible) */
-.deck{height:auto;min-height:100vh;overflow:visible}
-.slide{position:relative;inset:auto;opacity:1;pointer-events:auto;transform:none;height:100vh;page-break-after:always}
+/* Static-preview fallback — only when JS is absent (runtime kept every slide visible).
+   With body.js, the interactive slide system from the first <style> block takes over. */
+body:not(.js) .deck{height:auto;min-height:100vh;overflow:visible}
+body:not(.js) .slide{position:relative;inset:auto;opacity:1;pointer-events:auto;transform:none;height:100vh;page-break-after:always}
 .deck-header,.deck-footer,.slide-number,.progress-bar,.notes-overlay,.overview{pointer-events:none}
 .notes{display:none!important}
 </style></head>
@@ -361,6 +362,58 @@ $ echo "# my brain" > README.md</pre>
   </section>
 
 </div>
+
+<script>
+/* ── dir-key-nav runtime: 方向键极简导航 ───────────────────────────
+   JS 就绪即进入交互 deck 模式 (静态堆叠兜底仅在无 JS 时生效)。
+   键位: → / PageDown / Space 下一页 · ← / PageUp 上一页
+         Home 首页 · End 末页 · F 全屏 */
+(function () {
+  var body = document.body;
+  body.classList.add('js');
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  if (!slides.length) return;
+  var cur = Math.max(0, slides.findIndex(function (s) { return s.classList.contains('is-active'); }));
+
+  function go(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === cur && slides[cur].classList.contains('is-active')) return;
+    slides.forEach(function (s, i) {
+      s.classList.toggle('is-active', i === n);
+      s.classList.toggle('is-prev', i < n);
+    });
+    cur = n;
+    history.replaceState(null, '', '#' + (n + 1));
+  }
+
+  addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown':
+        e.preventDefault(); go(cur + 1); break;
+      case ' ': case 'Spacebar':
+        e.preventDefault(); go(e.shiftKey ? cur - 1 : cur + 1); break;
+      case 'ArrowLeft': case 'PageUp':
+        e.preventDefault(); go(cur - 1); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End': e.preventDefault(); go(slides.length - 1); break;
+      case 'f': case 'F':
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+        break;
+    }
+  }, { passive: false });
+
+  /* 支持 #N 深链定位 (初始加载 + 同文档片段导航) */
+  function fromHash() {
+    var m = location.hash.match(/^#(\d+)$/);
+    if (m) go(+m[1] - 1);
+  }
+  fromHash();
+  addEventListener('hashchange', fromHash);
+})();
+</script>
 
 </body>
 </html>

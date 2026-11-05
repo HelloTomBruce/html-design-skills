@@ -542,9 +542,9 @@ h4,.h4{font-size:22px;line-height:1.3;font-weight:600;margin:0 0 8px}
 
 </style>
 <style>
-/* Static-preview fallback (runtime.js is absent — keep every slide visible) */
-.deck{height:auto;min-height:100vh;overflow:visible}
-.slide{position:relative;inset:auto;opacity:1;pointer-events:auto;transform:none;height:100vh;page-break-after:always}
+/* Static-preview fallback — only when JS is absent; body.js switches to interactive deck mode */
+body:not(.js) .deck{height:auto;min-height:100vh;overflow:visible}
+body:not(.js) .slide{position:relative;inset:auto;opacity:1;pointer-events:auto;transform:none;height:100vh;page-break-after:always}
 .deck-header,.deck-footer,.slide-number,.progress-bar,.notes-overlay,.overview{pointer-events:none}
 .notes{display:none!important}
 </style></head>
@@ -720,6 +720,151 @@ h4,.h4{font-size:22px;line-height:1.3;font-weight:600;margin:0 0 8px}
   S 演讲者视图 · T 切换主题 · ← → 翻页 · F 全屏 · O 总览 · R 重置计时
 </div>
 
+<script>
+/* ── presenter-mode runtime: 自包含, 不依赖外部 runtime.js ──────────
+   ← → / Space 翻页 · S 演讲者视图(逐字稿+计时器) · T 切换 5 主题
+   F 全屏 · O 总览 · R 重置计时 · Home/End 首末页 · #N 深链 */
+(function () {
+  document.body.classList.add('js');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  if (!slides.length) return;
+  var cur = Math.max(0, slides.findIndex(function (s) { return s.classList.contains('is-active'); }));
+  var progress = document.querySelector('.progress-bar > span');
+
+  /* ── 演讲者视图 overlay ── */
+  var ov = document.createElement('div');
+  ov.className = 'notes-overlay';
+  document.body.appendChild(ov);
+  var t0 = Date.now(), timerEl = null;
+  function fmt(ms) {
+    var s = Math.floor(ms / 1000);
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function syncNotes() {
+    var sl = slides[cur], a = sl.querySelector('.notes');
+    var title = sl.getAttribute('data-title') || ('Slide ' + (cur + 1));
+    ov.innerHTML =
+      '<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:10px">' +
+      '<span class="mono" style="font-size:12px;letter-spacing:.12em;color:#7aa2f7">' +
+      (cur + 1) + ' / ' + slides.length + ' · ' + title.toUpperCase() + '</span>' +
+      '<span class="mono" id="pmt-timer" style="font-size:13px;font-weight:700;margin-left:auto">⏱ ' + fmt(Date.now() - t0) + '</span></div>' +
+      (a ? a.innerHTML : '<em style="opacity:.5">本页无逐字稿 — 在 slide 内写 &lt;aside class="notes"&gt; 即可</em>');
+    timerEl = ov.querySelector('#pmt-timer');
+  }
+  setInterval(function () { if (timerEl && ov.classList.contains('open')) timerEl.textContent = '⏱ ' + fmt(Date.now() - t0); }, 1000);
+
+  /* ── 总览 overlay ── */
+  var overview = document.createElement('div');
+  overview.className = 'overview';
+  slides.forEach(function (sl, i) {
+    var th = document.createElement('button');
+    th.className = 'thumb';
+    th.style.textAlign = 'left';
+    th.innerHTML = '<span class="n">' + String(i + 1).padStart(2, '0') + '</span>' +
+                   '<span class="t">' + (sl.getAttribute('data-title') || '') + '</span>';
+    th.addEventListener('click', function () { go(i); overview.classList.remove('open'); });
+    overview.appendChild(th);
+  });
+  document.body.appendChild(overview);
+
+  /* ── 主题切换: 5 套预设, 内联 token 覆写 (win over 所有 stylesheet) ── */
+  var THEMES = {
+    'tokyo-night': null, /* 内联默认, 清空覆写即还原 */
+    'dracula': { '--bg':'#282a36','--bg-soft':'#21222c','--surface':'#343746','--surface-2':'#3e4152',
+      '--border':'rgba(248,248,242,.12)','--border-strong':'rgba(248,248,242,.25)',
+      '--text-1':'#f8f8f2','--text-2':'#bfbfd0','--text-3':'#6272a4',
+      '--accent':'#bd93f9','--accent-2':'#ff79c6','--accent-3':'#50fa7b',
+      '--good':'#50fa7b','--warn':'#f1fa8c','--bad':'#ff5555',
+      '--grad':'linear-gradient(135deg,#bd93f9,#ff79c6 55%,#50fa7b)',
+      '--grad-soft':'linear-gradient(135deg,#343746,#3e4152)',
+      '--shadow':'0 10px 30px rgba(0,0,0,.5)','--shadow-lg':'0 24px 62px rgba(0,0,0,.6)' },
+    'catppuccin-mocha': { '--bg':'#1e1e2e','--bg-soft':'#181825','--surface':'#313244','--surface-2':'#45475a',
+      '--border':'rgba(205,214,244,.12)','--border-strong':'rgba(205,214,244,.25)',
+      '--text-1':'#cdd6f4','--text-2':'#bac2de','--text-3':'#6c7086',
+      '--accent':'#89b4fa','--accent-2':'#cba6f7','--accent-3':'#94e2d5',
+      '--good':'#a6e3a1','--warn':'#f9e2af','--bad':'#f38ba8',
+      '--grad':'linear-gradient(135deg,#89b4fa,#cba6f7 55%,#f5c2e7)',
+      '--grad-soft':'linear-gradient(135deg,#313244,#45475a)',
+      '--shadow':'0 10px 30px rgba(0,0,0,.45)','--shadow-lg':'0 24px 62px rgba(0,0,0,.55)' },
+    'nord': { '--bg':'#2e3440','--bg-soft':'#292e39','--surface':'#3b4252','--surface-2':'#434c5e',
+      '--border':'rgba(236,239,244,.12)','--border-strong':'rgba(236,239,244,.25)',
+      '--text-1':'#eceff4','--text-2':'#d8dee9','--text-3':'#7b88a1',
+      '--accent':'#88c0d0','--accent-2':'#b48ead','--accent-3':'#81a1c1',
+      '--good':'#a3be8c','--warn':'#ebcb8b','--bad':'#bf616a',
+      '--grad':'linear-gradient(135deg,#88c0d0,#b48ead 55%,#81a1c1)',
+      '--grad-soft':'linear-gradient(135deg,#3b4252,#434c5e)',
+      '--shadow':'0 10px 30px rgba(0,0,0,.4)','--shadow-lg':'0 24px 62px rgba(0,0,0,.5)' },
+    'corporate-clean': { '--bg':'#ffffff','--bg-soft':'#f7f7f8','--surface':'#ffffff','--surface-2':'#f2f2f4',
+      '--border':'rgba(0,0,0,.08)','--border-strong':'rgba(0,0,0,.16)',
+      '--text-1':'#111216','--text-2':'#55596a','--text-3':'#8a8f9e',
+      '--accent':'#3b6cff','--accent-2':'#7a5cff','--accent-3':'#ff5c8a',
+      '--good':'#1aaf6c','--warn':'#f5a524','--bad':'#e0445a',
+      '--grad':'linear-gradient(135deg,#3b6cff,#7a5cff 55%,#ff5c8a)',
+      '--grad-soft':'linear-gradient(135deg,#eef2ff,#f5ecff 55%,#ffeef5)',
+      '--shadow':'0 10px 30px rgba(18,24,40,.08)','--shadow-lg':'0 24px 60px rgba(18,24,40,.14)' }
+  };
+  var themeOrder = Object.keys(THEMES), themeIdx = 0;
+  var toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;top:18px;right:18px;z-index:200;font-family:var(--font-mono);' +
+    'font-size:12px;letter-spacing:.08em;padding:8px 16px;border-radius:999px;background:var(--surface);' +
+    'color:var(--text-1);border:1px solid var(--border-strong);opacity:0;transition:opacity .3s;pointer-events:none';
+  document.body.appendChild(toast);
+  var toastTimer = null;
+  function applyTheme(i) {
+    themeIdx = ((i % themeOrder.length) + themeOrder.length) % themeOrder.length;
+    var name = themeOrder[themeIdx], vars = THEMES[name];
+    if (!vars) document.documentElement.removeAttribute('style');
+    else for (var k in vars) document.documentElement.style.setProperty(k, vars[k]);
+    toast.textContent = 'THEME · ' + name;
+    toast.style.opacity = '1';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.style.opacity = '0'; }, 1400);
+  }
+
+  /* ── 翻页核心 ── */
+  function go(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === cur && slides[cur].classList.contains('is-active')) return;
+    slides.forEach(function (s, i) {
+      s.classList.toggle('is-active', i === n);
+      s.classList.toggle('is-prev', i < n);
+    });
+    cur = n;
+    if (progress) progress.style.width = ((n + 1) / slides.length * 100) + '%';
+    history.replaceState(null, '', '#' + (n + 1));
+    if (ov.classList.contains('open')) syncNotes();
+  }
+
+  addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    switch (k) {
+      case 'ArrowRight': case 'PageDown': e.preventDefault(); go(cur + 1); break;
+      case ' ': e.preventDefault(); go(e.shiftKey ? cur - 1 : cur + 1); break;
+      case 'ArrowLeft': case 'PageUp': e.preventDefault(); go(cur - 1); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End': e.preventDefault(); go(slides.length - 1); break;
+      case 's': case 'S': syncNotes(); ov.classList.toggle('open'); break;
+      case 't': case 'T': applyTheme(themeIdx + 1); break;
+      case 'f': case 'F':
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+        break;
+      case 'o': case 'O': overview.classList.toggle('open'); break;
+      case 'r': case 'R': t0 = Date.now(); syncNotes(); break;
+    }
+  }, { passive: false });
+
+  /* ── 初始: hash 深链 (初始加载 + 同文档片段导航) ── */
+  function fromHash() {
+    var m = location.hash.match(/^#(\d+)$/);
+    if (m) go(+m[1] - 1);
+  }
+  fromHash();
+  addEventListener('hashchange', fromHash);
+  if (progress) progress.style.width = ((cur + 1) / slides.length * 100) + '%';
+})();
+</script>
 
 </body>
 </html>
