@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loomwork 更新日志 · v2.4.0 — 主题是速度</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ═══ 风格签名: 深色工程控制台 / git log ═══
+     深空底色 / 等宽字体 / 提交图谱 / 磷光徽章 / 终端窗口 / 日志流动效 */
+  :root {
+    --bg: #0e1116; --panel: #161b22; --panel-2: #1c2330;
+    --line: #2d3644; --text: #e6edf3; --muted: #8b949e;
+    --phosphor: #3fb950;   /* 磷光绿: New / 指示 */
+    --cyan: #58a6ff;       /* 青: Improved */
+    --violet: #bc8cff;     /* 紫: Fixed */
+    --dim: #6e7681;        /* 灰: Removed */
+    --amber: #f0883e;      /* 琥珀: Breaking / 主题词 */
+    --red-dot: #f85149;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(ellipse 90% 60% at 50% -10%, rgba(88,166,255,.08), transparent);
+  }
+  ::selection { background: rgba(63,185,80,.3); }
+  .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  .section-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  /* git 提交图谱时间轴 */
+  .rail { border-left: 2px solid var(--line); }
+  .rail-link { position: relative; display: block; padding: 8px 0 8px 22px; font-size: 12.5px;
+    color: var(--muted); transition: color .25s; font-family: 'JetBrains Mono', monospace; }
+  .rail-link:hover { color: var(--text); }
+  .rail-link::before { content: ""; position: absolute; left: -6px; top: 14px; width: 10px; height: 10px;
+    border-radius: 9999px; background: var(--bg); border: 2px solid var(--line); transition: all .25s; }
+  .rail-link.active { color: var(--phosphor); }
+  .rail-link.active::before { border-color: var(--phosphor); background: var(--phosphor);
+    box-shadow: 0 0 12px rgba(63,185,80,.5); }
+  /* 徽章: 磷光 pill */
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .08em; padding: 3px 10px;
+    border-radius: 9999px; border: 1px solid; white-space: nowrap; }
+  .pill.new     { color: var(--phosphor); border-color: rgba(63,185,80,.4);  background: rgba(63,185,80,.1); }
+  .pill.improved{ color: var(--cyan);     border-color: rgba(88,166,255,.4); background: rgba(88,166,255,.1); }
+  .pill.fixed   { color: var(--violet);   border-color: rgba(188,140,255,.4);background: rgba(188,140,255,.1); }
+  .pill.removed { color: var(--dim);      border-color: rgba(110,118,129,.4);background: rgba(110,118,129,.1); }
+  .pill .dot { width: 6px; height: 6px; border-radius: 9999px; background: currentColor; }
+  /* 过滤器 */
+  .fbtn { font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 14px; border-radius: 9999px;
+    border: 1px solid var(--line); color: var(--muted); cursor: pointer; transition: all .2s; background: transparent; }
+  .fbtn:hover { border-color: var(--muted); color: var(--text); }
+  .fbtn.on { background: var(--phosphor); color: #0e1116; border-color: var(--phosphor); font-weight: 700; }
+  /* 条目面板 */
+  .entry { background: var(--panel); border: 1px solid var(--line); transition: opacity .3s; }
+  .entry:hover { border-color: #3d4757; }
+  .entry.hidden-cat { display: none; }
+  /* Breaking: 终端窗口 */
+  .terminal { background: #13090a; border: 1px solid rgba(240,136,62,.45); }
+  .term-head { display: flex; align-items: center; gap: 6px; padding: 10px 14px;
+    background: rgba(240,136,62,.08); border-bottom: 1px solid rgba(240,136,62,.25); }
+  .term-dot { width: 11px; height: 11px; border-radius: 9999px; }
+  .term-title { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--amber); margin-left: 6px; letter-spacing: .08em; }
+  .breaking { border-left: 3px solid var(--amber); }
+  .breaking .pulse-dot { animation: none; }
+  .js .breaking.fresh .pulse-dot { animation: pulse 1.2s ease 2; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .2; } }
+  code.k { font-family: 'JetBrains Mono', monospace; font-size: .85em; color: var(--amber);
+    background: rgba(240,136,62,.1); padding: 1px 6px; border-radius: 4px; }
+  /* Hero 大版本号: 等宽 + 磷光光晕 */
+  .ver-hero { font-family: 'JetBrains Mono', monospace; font-weight: 800; letter-spacing: -.02em;
+    color: var(--phosphor); text-shadow: 0 0 40px rgba(63,185,80,.35); }
+  /* 日志流动效: 条目像 log 一样逐行滚出 (上移入场, 快而齐) */
+  .js .rv { opacity: 0; transform: translateY(12px);
+    transition: opacity .3s ease, transform .35s cubic-bezier(.16,1,.3,1);
+    transition-delay: var(--d, 0s); }
+  .js .in .rv, .js .rv.in { opacity: 1; transform: none; }
+  /* 打字光标闪烁 */
+  .cursor { display: inline-block; width: 9px; height: 1.1em; background: var(--phosphor);
+    vertical-align: text-bottom; margin-left: 4px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--phosphor); z-index: 50;
+    box-shadow: 0 0 10px rgba(63,185,80,.6); }
+  @media (prefers-reduced-motion: reduce) {
+    .js .rv, .rail-link::before { transition: none !important; }
+    .cursor { animation: none; }
+    .js .breaking.fresh .pulse-dot { animation: none; }
+  }
+  @media print {
+    body { background: #fff; color: #1c1c1a; background-image: none; }
+    #progress, .filterbar, aside { display: none; }
+    main { margin-left: 0 !important; }
+    .entry, .terminal { background: #fff; border-color: #d0d7de; }
+    .entry.hidden-cat { display: flex !important; }
+    .js .rv { opacity: 1 !important; transform: none !important; }
+    .ver-hero { color: #1a7f37; text-shadow: none; }
+    .pill, .fbtn { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @page { size: A4; margin: 14mm; }
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<div class="max-w-6xl mx-auto px-6 md:flex gap-12">
+
+  <!-- ═══ 左侧 git 提交图谱 ═══ -->
+  <aside class="hidden md:block w-44 shrink-0">
+    <div class="sticky top-14 pt-14">
+      <p class="section-label mb-4 mono">$ git log --oneline</p>
+      <nav id="rail" class="rail">
+        <a href="#v240" class="rail-link active">v2.4.0 · 2025-12-12</a>
+        <a href="#v232" class="rail-link">v2.3.2 · 2025-11-20</a>
+        <a href="#v231" class="rail-link">v2.3.1 · 2025-11-06</a>
+      </nav>
+      <div class="mt-8 mono text-[11px] leading-relaxed" style="color:var(--dim)">
+        <p>3 tags</p>
+        <p>main ↓ You are here</p>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 min-w-0">
+
+    <!-- ═══ 页头: 终端提示符 ═══ -->
+    <header class="pt-14 pb-10">
+      <p class="section-label mb-3 rv">loomwork · changelog</p>
+      <h1 class="mono font-bold text-2xl md:text-3xl rv" style="--d:.08s">
+        <span style="color:var(--phosphor)">$</span> loomwork release --latest<span class="cursor"></span>
+      </h1>
+      <p class="mt-4 text-sm rv" style="--d:.16s" style="color:var(--muted)">订阅更新 · 反馈问题 【待补: 订阅与反馈链接】</p>
+    </header>
+
+    <!-- ═══ v2.4.0 ═══ -->
+    <section id="v240" class="pb-20">
+      <div class="mb-10">
+        <p class="section-label mb-2 rv">TAG: v2.4.0</p>
+        <h2 class="ver-hero text-6xl md:text-7xl rv" style="--d:.1s">v2.4.0</h2>
+        <p class="mono mt-4 text-sm rv" style="--d:.2s" style="color:var(--muted)">2025-12-12 · 主题: <strong style="color:var(--amber)">速度</strong> · 11 条变更</p>
+      </div>
+
+      <!-- 过滤器 -->
+      <div class="filterbar flex flex-wrap gap-2 mb-8 rv" style="--d:.25s">
+        <button class="fbtn on" data-f="all">all</button>
+        <button class="fbtn" data-f="new">new</button>
+        <button class="fbtn" data-f="improved">improved</button>
+        <button class="fbtn" data-f="fixed">fixed</button>
+        <button class="fbtn" data-f="removed">removed</button>
+      </div>
+
+      <!-- Breaking: 终端窗口 -->
+      <div class="terminal breaking fresh rounded-lg mb-10 rv" style="--d:.3s">
+        <div class="term-head">
+          <span class="term-dot" style="background:var(--red-dot)"></span>
+          <span class="term-dot" style="background:var(--amber)"></span>
+          <span class="term-dot" style="background:var(--phosphor)"></span>
+          <span class="term-title">⚠ BREAKING — 升级前必读</span>
+          <span class="pulse-dot mono ml-auto text-[10px]" style="color:var(--amber)">● LIVE</span>
+        </div>
+        <div class="p-6 space-y-5 max-w-[68ch] mono text-[13px] leading-relaxed" style="color:var(--text)">
+          <div>
+            <p class="font-bold mb-1" style="color:var(--amber)">v1 导出 API 正式下线</p>
+            <p style="color:var(--muted)"><code class="k">/api/v1/export</code> 将于 <strong style="color:var(--text)">2025-12-12</strong> 停止服务并返回 <code class="k">410 Gone</code>。迁移至 <code class="k">/api/v2/export</code>: 参数格式有变化, 同步返回改为异步任务轮询。v1 已在响应头携带 deprecation 标记 3 个月。</p>
+          </div>
+          <div>
+            <p class="font-bold mb-1" style="color:var(--amber)">旧版 SDK (&lt; 2.0) 停止支持</p>
+            <p style="color:var(--muted)">升级后旧 SDK 请求返回 410 Gone, 请先升级客户端再升级服务端。迁移指引 【待补: 迁移文档链接】</p>
+          </div>
+          <div>
+            <p class="font-bold mb-1" style="color:var(--amber)">自部署: 最低运行时要求变更</p>
+            <p style="color:var(--muted)">自本版起最低支持 <code class="k">Node 18</code>, 升级前请确认运行时版本。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- New -->
+      <h3 class="section-label mb-4 rv" style="--d:.35s">// ✨ new · 新功能</h3>
+      <div class="space-y-3 mb-10">
+        <div class="entry rv rounded-lg p-5 flex gap-4" data-cat="new" style="--d:.38s">
+          <span class="pill new mt-0.5"><span class="dot"></span>NEW</span>
+          <div>
+            <p class="font-medium">一次打包导出多个项目</p>
+            <p class="mono text-xs mt-1" style="color:var(--muted)">批量选择项目 → 一键导出 zip · diff: 新增批量导出任务队列</p>
+          </div>
+        </div>
+        <div class="entry rv rounded-lg p-5 flex gap-4" data-cat="new" style="--d:.44s">
+          <span class="pill new mt-0.5"><span class="dot"></span>NEW</span>
+          <div>
+            <p class="font-medium">任务状态可以推送到你自己的系统</p>
+            <p class="mono text-xs mt-1" style="color:var(--muted)">新增 Webhook: 状态变更实时回调 · diff: 事件总线 + 签名校验</p>
+          </div>
+        </div>
+        <div class="entry rv rounded-lg p-5 flex gap-4" data-cat="new" style="--d:.5s">
+          <span class="pill new mt-0.5"><span class="dot"></span>NEW</span>
+          <div>
+            <p class="font-medium">搜索现在能查到评论内容</p>
+            <p class="mono text-xs mt-1" style="color:var(--muted)">全局搜索覆盖评论正文 · diff: 评论索引并入统一检索服务</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Improved -->
+      <h3 class="section-label mb-4 rv" style="--d:.55s">// 🛠 improved · 体验改进</h3>
+      <div class="space-y-3 mb-10">
+        <div class="entry rv rounded-lg p-5 flex gap-4" data-cat="improved" style="--d:.58s">
+          <span class="pill improved mt-0.5"><span class="dot"></span>IMPROVED</span>
+          <div>
+            <p class="font-medium">500MB 的导出, 约 8 秒完成</p>
+            <p class="mono text-xs mt-1" style="color:var(--muted)">大文件导出不再超时, 内存占用 -70% · diff: worker pool 改为流式处理</p>
+          </div>
+        </div>
+        <div class="entry rv rounded-lg p-5 flex gap-4" data-cat="improved" style="--d:.64s">
+          <span class="pill improved mt-0.5"><span class="dot"></span>IMPROVED</span>
+          <div>
+            <p class="font-medium">全局搜索响应 <span class="mono">800ms → 120ms</span></p>
+            <p class="mono text-xs mt-1" style="color:var(--muted)">搜索几乎即时返回 · diff: 检索服务索引结构升级</p>
+          </div>
+        </div>
+        <div class="entry rv rounded-lg p-5 flex gap-4" data-cat="improved" style="--d:.7s">
+          <span class="pill improved mt-0.5"><span class="dot"></span>IMPROVED</span>
+          <div>
+            <p class="font-medium">看板拖拽帧率 <span class="mono">30fps → 60fps</span></p>
+            <p class="mono text-xs mt-1" style="color:var(--muted)">拖动卡片如丝般顺滑 · diff: 看板列表虚拟滚动重构</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fixed -->
+      <h3 class="section-label mb-4 rv" style="--d:.75s">// 🐛 fixed · 修复</h3>
+      <div class="space-y-3 mb-10">
+        <div class="entry rv rounded-lg p-5 flex gap-4" data-cat="fixed" style="--d:.78s">
+          <span class="pill fixed mt-0.5"><span class="dot"></span>FIXED</span>
+          <div>
+            <p class="font-medium">移动端偶发白屏</p>
+            <p class="mono text-xs mt-1" style="color:var(--muted)">修复 service worker 缓存导致的间歇白屏</p>
+          </div>
+        </div>
+        <div class="entry rv rounded-lg p-5 flex gap-4" data-cat="fixed" style="--d:.83s">
+          <span class="pill fixed mt-0.5"><span class="dot"></span>FIXED</span>
+          <div>
+            <p class="font-medium">跨时区团队的截止日期不再差一天</p>
+            <p class="mono text-xs mt-1" style="color:var(--muted)">修复时区换算错误导致的日期偏移</p>
+          </div>
+        </div>
+        <div class="entry rv rounded-lg p-5 flex gap-4" data-cat="fixed" style="--d:.88s">
+          <span class="pill fixed mt-0.5"><span class="dot"></span>FIXED</span>
+          <div>
+            <p class="font-medium">@提及 通知不再重复发送</p>
+            <p class="mono text-xs mt-1" style="color:var(--muted)">修复通知队列去重逻辑</p>
+          </div>
+        </div>
+        <div class="entry rv rounded-lg p-5 flex gap-4" data-cat="fixed" style="--d:.93s">
+          <span class="pill fixed mt-0.5"><span class="dot"></span>FIXED</span>
+          <div>
+            <p class="font-medium">CSV 导入中文不再乱码</p>
+            <p class="mono text-xs mt-1" style="color:var(--muted)">修复非 UTF-8 编码文件的解析问题</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Removed -->
+      <h3 class="section-label mb-4 rv" style="--d:.96s">// 🗑 removed · 移除</h3>
+      <div class="space-y-3">
+        <div class="entry rv rounded-lg p-5 flex gap-4 opacity-80" data-cat="removed" style="--d:.98s">
+          <span class="pill removed mt-0.5"><span class="dot"></span>REMOVED</span>
+          <div>
+            <p class="font-medium">旧版 v1 导出接口</p>
+            <p class="mono text-xs mt-1" style="color:var(--muted)">见上方 BREAKING, 迁移至 v2 导出 API</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 历史版本 ═══ -->
+    <section id="v232" class="pt-12 pb-12" style="border-top:1px solid var(--line)">
+      <div class="mb-7">
+        <h2 class="mono font-bold text-2xl rv" style="color:var(--muted)">v2.3.2</h2>
+        <p class="mono mt-1 text-xs rv" style="--d:.06s; color:var(--dim)">2025-11-20 · 3 条变更</p>
+      </div>
+      <div class="space-y-2.5">
+        <div class="entry rv rounded-lg px-5 py-3.5 flex gap-4 items-center" data-cat="fixed" style="--d:.1s">
+          <span class="pill fixed"><span class="dot"></span>FIXED</span>
+          <p class="text-sm font-medium">评论附件预览失败已修复</p>
+        </div>
+        <div class="entry rv rounded-lg px-5 py-3.5 flex gap-4 items-center" data-cat="fixed" style="--d:.16s">
+          <span class="pill fixed"><span class="dot"></span>FIXED</span>
+          <p class="text-sm font-medium">Firefox 下看板列宽抖动已修复</p>
+        </div>
+        <div class="entry rv rounded-lg px-5 py-3.5 flex gap-4 items-center" data-cat="improved" style="--d:.22s">
+          <span class="pill improved"><span class="dot"></span>IMPROVED</span>
+          <p class="text-sm font-medium">首屏加载提速约 <span class="mono">15%</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="v231" class="pt-12 pb-16" style="border-top:1px solid var(--line)">
+      <div class="mb-7">
+        <h2 class="mono font-bold text-2xl rv" style="color:var(--muted)">v2.3.1</h2>
+        <p class="mono mt-1 text-xs rv" style="--d:.06s; color:var(--dim)">2025-11-06 · 2 条变更</p>
+      </div>
+      <div class="space-y-2.5">
+        <div class="entry rv rounded-lg px-5 py-3.5 flex gap-4 items-center" data-cat="new" style="--d:.1s">
+          <span class="pill new"><span class="dot"></span>NEW</span>
+          <p class="text-sm font-medium">任务批量指派</p>
+        </div>
+        <div class="entry rv rounded-lg px-5 py-3.5 flex gap-4 items-center" data-cat="fixed" style="--d:.16s">
+          <span class="pill fixed"><span class="dot"></span>FIXED</span>
+          <p class="text-sm font-medium">通知中心已读状态同步问题已修复</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pt-8 pb-16 mono text-xs space-y-2" style="border-top:1px solid var(--line); color:var(--dim)">
+      <p>完整 commit 列表见 GitHub Releases 【待补: 链接】 · 订阅与反馈 【待补: 链接】</p>
+      <p>loomwork changelog · 发现本页错误欢迎指出 · <span style="color:var(--phosphor)">▲ top</span></p>
+    </footer>
+  </main>
+</div>
+
+<script>
+  document.body.classList.add('js');
+  const progressBar = document.getElementById('progress');
+  addEventListener('scroll', () => {
+    const h = document.documentElement;
+    progressBar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+  }, { passive: true });
+
+  /* 入场 reveal (Breaking 脉冲由 .fresh 类触发, 4s 后移除) */
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  }, { threshold: 0.12 });
+  document.querySelectorAll('header, section, .breaking').forEach(el => io.observe(el));
+  setTimeout(() => document.querySelector('.breaking')?.classList.remove('fresh'), 4000);
+
+  /* 分类过滤 + 回顶 */
+  document.querySelectorAll('.fbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      const f = btn.dataset.f;
+      document.querySelectorAll('.entry').forEach(en => {
+        en.classList.toggle('hidden-cat', f !== 'all' && en.dataset.cat !== f);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  /* Scroll spy: git 图谱指示点跟随 */
+  const links = [...document.querySelectorAll('.rail-link')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>

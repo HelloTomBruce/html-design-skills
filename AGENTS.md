@@ -122,7 +122,17 @@ your own.
    decision must trace back to a principle) ⑤ 可复用的方法论沉淀 (heuristics
    that transfer to other templates). See `skills/doc-annual-review/DESIGN.md`
    for the reference example.
-4. Regenerate the catalog: `pnpm index`.
+4. Declare a **style signature** (风格签名) in SKILL.md's 设计细节 section:
+   the template's own visual territory — palette, typography temperament,
+   texture, grid, motion language. Engineering standards (body.js fallback,
+   IO single-trigger, reduced-motion, print final-state) are shared across
+   the library, but visual vocabulary must NOT be copied wholesale from
+   another template. Each template should occupy a distinct territory, e.g.
+   `doc-annual-review` = 编辑杂志·暖纸衬线·慢漂浮动效;
+   `sales-proposal` = 瑞士图纸·冷白直角等宽·硬切动效;
+   `doc-release-notes` = 深色终端·等宽磷光·日志流动效. Derive the style from
+   the reader (who reads it) — never from "what the last template looked like".
+5. Regenerate the catalog: `pnpm index`.
 
 No code registration anywhere — folders ARE the registry. If your skill is
 inspired by someone else's work, credit them via the
