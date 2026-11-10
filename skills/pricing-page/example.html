@@ -1,127 +1,456 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pricing — Filebase</title>
-  <style>
-    :root {
-      --bg: #fafaf9; --fg: #1c1b1a; --muted: #6b6964; --border: #e6e4e0;
-      --accent: #c96442; --surface: #ffffff;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 -apple-system, system-ui, sans-serif; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 64px 32px 96px; }
-    header { text-align: center; margin-bottom: 64px; }
-    header h1 { font-size: clamp(40px, 5vw, 60px); letter-spacing: -0.02em; margin: 0 0 14px; }
-    header p { font-size: 18px; color: var(--muted); margin: 0 auto; max-width: 50ch; }
-    .toggle { display: inline-flex; margin-top: 28px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); overflow: hidden; }
-    .toggle button { font: inherit; cursor: pointer; padding: 8px 18px; border: none; background: transparent; color: var(--muted); }
-    .toggle button.active { background: var(--fg); color: white; }
-    .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 64px; }
-    @media (max-width: 800px) { .tiers { grid-template-columns: 1fr; } }
-    .tier { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 36px 32px; }
-    .tier.featured { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(201,100,66,0.08); }
-    .tier h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
-    .tier .desc { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
-    .tier .price { font-size: 48px; letter-spacing: -0.025em; line-height: 1; margin-bottom: 6px; }
-    .tier .price small { font-size: 14px; color: var(--muted); font-weight: 400; letter-spacing: 0; }
-    .tier ul { list-style: none; padding: 0; margin: 24px 0 28px; font-size: 14px; }
-    .tier ul li { padding: 8px 0; color: var(--fg); border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-start; }
-    .tier ul li::before { content: '✓'; color: var(--accent); flex-shrink: 0; }
-    .tier ul li:first-child { border-top: none; }
-    button.cta { font: inherit; cursor: pointer; padding: 12px 18px; border-radius: 8px; width: 100%; font-weight: 500; }
-    .cta-primary { background: var(--accent); color: white; border: 1px solid var(--accent); }
-    .cta-secondary { background: transparent; color: var(--fg); border: 1px solid var(--border); }
-    .featured-pill { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 999px; background: var(--accent); color: white; margin-bottom: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
-    .compare { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-    .compare h3 { padding: 24px 28px; margin: 0; font-size: 16px; border-bottom: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 12px 18px; text-align: left; border-top: 1px solid var(--border); }
-    th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; background: var(--bg); }
-    td.has { color: var(--accent); font-weight: 500; }
-    td.no { color: var(--muted); }
-    .faq { margin-top: 56px; }
-    .faq h3 { font-size: 22px; letter-spacing: -0.01em; margin-bottom: 24px; }
-    details { padding: 16px 0; border-top: 1px solid var(--border); }
-    details summary { font-weight: 500; cursor: pointer; }
-    details p { margin: 10px 0 0; color: var(--muted); }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>云栖协作 · 2026 Q4 价目专版（第 04 版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<!--
+  scene / 场景锚点五问
+  1 谁在读      : 采购专员 / 部门预算负责人，带着「20 人团队」的约束
+  2 什么时候    : 2026.10.08 08:40，预算会前三天，公告栏前站着读
+  3 物理事实    : A3 冷白纸，四角图钉，上边缘有上一版撕下的残胶，纸面微翘
+  4 谁动过它    : 有人圈过价、划过人数、写了「就选这个」；三人阅后签收；盖了核准章
+  5 读完做什么  : 圈定档位 → 找核准 → 撕下订阅回执，10.10 前交回采购组
+
+  三层证据：L0 内容层（永不可剥离） / L1 环境层（页面外容器，≤12%） / L2 痕迹层（可一键剥离）
+  本文件是视觉参考样张，默认展示 L2 痕迹层以呈现完整设计意图；
+  生成真实产物时 <body data-scene-trace="off">，打印 / 移动端 / ATS / 上线一律剥离 L1+L2。
+  示意刊号、采购编号、印章、手写痕迹与虚构日期均标 `data-demo`，交付真实产品前可一次性清除
+  （document.querySelectorAll('[data-demo]').forEach(el => el.remove())）。
+-->
+<style>
+:root{
+  --paper:#F7F5F0; --ink:#1E1C1A; --ink2:#6E6A62; --rule:#D8D4CC;
+  --red:#B23A2E; --cork:#B99A72; --hi:#E8D94A;
+  --serif:'Noto Serif SC',serif; --sans:'Noto Sans SC',sans-serif;
+  --mono:'JetBrains Mono',monospace; --hand:'Caveat','Ma Shan Zheng',cursive;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink); font:14px/1.7 var(--sans);
+  background-color:#C8B08D;
+  background-image:
+    radial-gradient(circle at 20% 30%,rgba(88,62,36,.11) 0 1px,transparent 1.5px),
+    radial-gradient(circle at 72% 68%,rgba(88,62,36,.09) 0 1px,transparent 1.4px),
+    repeating-linear-gradient(97deg,rgba(255,255,255,.045) 0 2px,transparent 2px 8px);
+  background-size:13px 13px,19px 19px,auto;
+  -webkit-font-smoothing:antialiased;
+}
+/* ── 工具栏（仅参考样张） ───────────────────────────── */
+.toolbar{
+  position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:center;
+  gap:18px; flex-wrap:wrap; padding:10px 18px;
+  background:rgba(30,28,26,.92); color:#F7F5F0; font-size:12px; letter-spacing:.02em;
+}
+.toolbar .scene-note{opacity:.78; font-family:var(--mono); font-size:11px}
+.toolbar button{
+  font:500 12px var(--sans); cursor:pointer; padding:6px 14px; border:1px solid rgba(247,245,240,.45);
+  border-radius:2px; background:transparent; color:inherit; transition:background .16s ease;
+}
+.toolbar button:hover{background:rgba(247,245,240,.12)}
+.toolbar button[aria-pressed="true"]{background:#B23A2E;border-color:#B23A2E}
+button:focus-visible,summary:focus-visible{outline:2px solid #B23A2E;outline-offset:3px}
+
+/* ── 纸 ────────────────────────────────────────────── */
+.sheet{
+  position:relative; width:min(1120px,calc(100vw - 96px)); margin:44px auto 88px;
+  padding:56px 66px 46px; background:var(--paper); transform:rotate(-.16deg);
+  box-shadow:0 2px 3px rgba(46,32,16,.12),0 30px 54px -18px rgba(46,32,16,.42);
+}
+/* ── L1 环境层：功能性装饰，全部有印刷出处 ─────────── */
+.scene-env,.deco,.trace{pointer-events:none}
+.pin{position:absolute;width:15px;height:15px;border-radius:50%;z-index:12;
+  background:radial-gradient(circle at 34% 30%,#F0E2CE 0 12%,#B23A2E 34%,#7E241C 78%,#4A130F 100%);
+  box-shadow:1px 3px 4px rgba(40,26,12,.42),inset -1px -1px 2px rgba(0,0,0,.3)}
+.pin.tl{top:14px;left:18px}.pin.tr{top:14px;right:18px}
+.pin.bl{bottom:14px;left:18px}.pin.br{bottom:14px;right:18px}
+.crop-ruler{position:absolute;left:66px;right:66px;height:8px;
+  background:repeating-linear-gradient(to right,var(--ink2) 0 1px,transparent 1px 6px);opacity:.28}
+.crop-ruler.top{top:26px}.crop-ruler.bottom{bottom:24px}
+.binding{position:absolute;left:25px;top:32%;display:flex;flex-direction:column;gap:96px;align-items:center}
+.binding::before{content:"";position:absolute;top:-34px;bottom:-34px;left:50%;border-left:1px dashed rgba(110,106,98,.36)}
+.binding i{display:block;width:9px;height:9px;border:1px solid rgba(110,106,98,.62);border-radius:50%;background:var(--paper);z-index:1}
+.reg{position:absolute;width:18px;height:18px;opacity:.5}
+.reg.tl{top:18px;left:40px}.reg.tr{top:18px;right:40px}
+.reg.bl{bottom:18px;left:40px}.reg.br{bottom:18px;right:40px}
+.baseline-ruler{position:absolute;right:26px;top:214px;width:14px;height:330px;opacity:.22;
+  background:repeating-linear-gradient(to bottom,var(--ink) 0 1px,transparent 1px 6px)}
+.watermark{position:absolute;top:314px;right:96px;font:900 96px/1 var(--serif);letter-spacing:.04em;
+  color:var(--ink);opacity:.055;transform:rotate(-16deg);white-space:nowrap;z-index:0}
+.watermark small{display:block;font:500 18px var(--mono);letter-spacing:.5em;margin-top:10px;text-align:center}
+
+/* ── L0 报头 ───────────────────────────────────────── */
+.masthead{position:relative;z-index:1;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+.masthead-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:10px 0 16px}
+.issue{font:700 13px var(--serif);letter-spacing:.14em}
+.issue span{display:block;font:400 10px var(--mono);letter-spacing:.18em;color:var(--ink2);margin-top:4px}
+.issue-meta{display:grid;grid-template-columns:repeat(3,auto);gap:0 22px;text-align:right;
+  font:400 10px/1.6 var(--mono);color:var(--ink2);letter-spacing:.04em}
+.issue-meta b{display:block;font-weight:500;color:var(--ink);font-size:11px}
+.masthead h1{font:900 76px/1.02 var(--serif);letter-spacing:-.02em;margin:6px 0 10px}
+.masthead h1 em{font-style:normal;color:var(--red)}
+.masthead-sub{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--rule);
+  padding:9px 0;font:400 10px var(--mono);letter-spacing:.1em;color:var(--ink2)}
+.masthead-sub strong{color:var(--ink);font-weight:500}
+
+/* ── L0 12 栏跨栏导语 ──────────────────────────────── */
+.grid12{display:grid;grid-template-columns:repeat(12,1fr);column-gap:26px;position:relative;z-index:1;margin:30px 0 34px}
+.col7{grid-column:span 7}.col5{grid-column:span 5;border-left:1px solid var(--rule);padding-left:26px}
+.eyebrow{font:500 10px var(--mono);letter-spacing:.2em;color:var(--red);margin:0 0 12px;text-transform:uppercase}
+.lede{font:500 17px/1.85 var(--serif);margin:0 0 12px;max-width:56ch}
+.lede .hl{}
+.note{font:400 12px/1.8 var(--sans);color:var(--ink2);margin:0}
+.meta-table{width:100%;border-collapse:collapse;font-size:12px}
+.meta-table th,.meta-table td{text-align:left;padding:7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.meta-table th{font:400 10px var(--mono);letter-spacing:.08em;color:var(--ink2);width:38%}
+.meta-table td{font-weight:500}
+.meta-table tr:last-child th,.meta-table tr:last-child td{border-bottom:none}
+
+/* ── L0 横向价格带 ─────────────────────────────────── */
+.section-label{display:flex;align-items:baseline;gap:14px;margin:0 0 12px}
+.section-label h2{font:700 18px var(--serif);letter-spacing:.04em;margin:0}
+.section-label span{font:400 10px var(--mono);letter-spacing:.14em;color:var(--ink2)}
+.price-band{display:grid;grid-template-columns:repeat(3,1fr);position:relative;z-index:1;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+.tier{padding:22px 22px 24px;border-right:1px solid var(--rule);position:relative}
+.tier:last-child{border-right:none}
+.tier .num{font:400 10px var(--mono);letter-spacing:.18em;color:var(--ink2)}
+.tier h3{font:700 20px var(--serif);margin:6px 0 2px;letter-spacing:.02em}
+.tier .desc{font-size:11.5px;line-height:1.6;color:var(--ink2);min-height:38px;margin:0}
+.tier .price{position:relative;font:700 64px/1 var(--mono);letter-spacing:-.045em;margin:16px 0 4px;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.tier .price .cur{font-size:24px;vertical-align:super;letter-spacing:0;margin-right:3px}
+.tier .per{font:400 11px var(--mono);color:var(--ink2);letter-spacing:.02em}
+.tier .cap{font:400 10px/1.6 var(--mono);color:var(--ink2);margin-top:14px;
+  border-top:1px solid var(--rule);padding-top:10px}
+.tier.featured{border-bottom:4px solid var(--red);background:rgba(178,58,46,.025)}
+.tier.featured .price,.tier.featured .num{color:var(--red)}
+.tier .stamp{position:absolute;top:20px;right:22px;width:26px;height:26px;border:1.5px solid var(--red);
+  display:grid;place-items:center;font:700 14px var(--serif);color:var(--red)}
+.tier .stamp::after{content:"";position:absolute;inset:2px;border:1px solid rgba(178,58,46,.5)}
+.price-note{font:400 10px var(--mono);color:var(--ink2);margin:9px 0 30px;letter-spacing:.02em}
+
+/* ── L0 特性举证表 ─────────────────────────────────── */
+.compare{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:30px}
+.compare caption{text-align:left;font:400 10px var(--mono);letter-spacing:.14em;color:var(--ink2);padding-bottom:8px}
+.compare th,.compare td{padding:9px 12px;border-top:1px solid var(--rule);text-align:left}
+.compare thead th{font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink2);text-transform:uppercase;
+  border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.compare tbody th{font-weight:500;width:34%}
+.compare td{font-variant-numeric:tabular-nums}
+.compare .yes{color:var(--red);font-weight:700}
+.compare .no{color:var(--ink2)}
+
+/* ── L0 读者来信 FAQ ───────────────────────────────── */
+.faq{margin-bottom:32px}
+.faq details{border-top:1px solid var(--rule)}
+.faq details:last-of-type{border-bottom:1px solid var(--rule)}
+.faq summary{cursor:pointer;list-style:none;display:flex;gap:18px;padding:11px 0;font:500 14px var(--serif)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"问";font:500 10px var(--mono);color:var(--red);letter-spacing:.1em;padding-top:4px}
+.faq p{margin:0 0 14px 34px;padding-left:18px;border-left:2px solid var(--rule);
+  font-size:12.5px;line-height:1.85;color:var(--ink2);max-width:70ch}
+
+/* ── L0 订阅回执 + 脚注 ────────────────────────────── */
+.receipt{position:relative;z-index:1;border:1px solid var(--ink);padding:20px 24px 18px;margin-bottom:24px;
+  background:linear-gradient(transparent 0,transparent calc(100% - 12px),rgba(216,212,204,.5) calc(100% - 12px))}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;
+  background:radial-gradient(circle at 5px 0,var(--cork) 0 3px,transparent 3.5px) 0 0/12px 7px repeat-x;opacity:.55}
+.receipt-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px}
+.receipt-head h2{font:700 16px var(--serif);margin:0;letter-spacing:.06em}
+.receipt-head span{font:400 10px var(--mono);color:var(--ink2);letter-spacing:.1em}
+.receipt-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.receipt-grid div{border-right:1px solid var(--rule);padding:2px 14px 4px;min-height:52px}
+.receipt-grid div:first-child{padding-left:0}
+.receipt-grid div:last-child{border-right:none}
+.receipt-grid dt{font:400 10px var(--mono);color:var(--ink2);letter-spacing:.1em;margin-bottom:8px}
+.receipt-grid dd{margin:0;border-bottom:1px solid var(--ink);height:20px;font:500 13px var(--sans)}
+.footer{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;position:relative;z-index:1}
+.footnotes{font:400 10px/1.9 var(--mono);color:var(--ink2);letter-spacing:.02em;max-width:62ch}
+.footnotes b{color:var(--ink);font-weight:500}
+.barcode{text-align:right;flex-shrink:0}
+.barcode .bars{height:34px;width:190px;margin-left:auto;
+  background:repeating-linear-gradient(to right,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px);opacity:.82}
+.barcode .code{font:400 9px var(--mono);letter-spacing:.22em;margin-top:5px;color:var(--ink2)}
+.colorbar{display:flex;gap:0;margin-top:16px;justify-content:flex-end}
+.colorbar i{width:16px;height:7px;display:block}
+
+/* ── L2 痕迹层：默认由 data-scene-trace 控制 ───────── */
+body .trace{display:none!important}
+body[data-scene-trace="on"] .trace{display:block!important}
+body[data-scene-trace="on"] .trace.inline{display:inline!important}
+body[data-scene-trace="on"] .trace.approval{display:grid!important}
+body[data-scene-trace="on"] .trace.signatures{display:flex!important}
+body[data-scene-trace="on"] .hl{background:linear-gradient(transparent 36%,rgba(232,217,74,.58) 36% 90%,transparent 90%)}
+.hand{font:600 24px/1.1 var(--hand);color:#3A3733;letter-spacing:.02em}
+.circle-price{position:absolute;left:-14px;top:-11px;width:186px;height:88px;z-index:3;overflow:visible}
+.hand-choice{position:absolute;top:96px;right:16px;transform:rotate(-7deg);z-index:4;
+  font:600 27px/1.1 var(--hand);color:#3A3733;white-space:nowrap}
+.hand-choice::after{content:"";position:absolute;left:6px;right:6px;bottom:-7px;height:6px;
+  border-bottom:1.5px solid #3A3733;border-radius:50%;opacity:.6}
+.approval{position:absolute;right:24px;top:-30px;width:96px;height:96px;z-index:5;
+  border:2px solid var(--red);color:var(--red);transform:rotate(-4deg);
+  display:grid!important;place-items:center;text-align:center;background:rgba(247,245,240,.86);opacity:.88}
+.approval::after{content:"";position:absolute;inset:4px;border:1px solid var(--red)}
+.approval span{font:700 15px/1.35 var(--serif);letter-spacing:.1em}
+.approval small{display:block;font:400 9px var(--mono);letter-spacing:.12em;margin-top:4px}
+.signatures{position:absolute;left:60%;right:22px;bottom:20px;display:flex!important;
+  justify-content:space-between;gap:8px;z-index:4}
+.signatures span{font:500 15px var(--hand);color:#3A3733;white-space:nowrap;transform:rotate(-2deg)}
+.signatures span:nth-child(2){transform:rotate(1.5deg)}
+.signatures span:nth-child(3){transform:rotate(-1deg)}
+.sticky{position:absolute;right:-46px;bottom:74px;width:126px;height:118px;padding:16px 12px;z-index:6;
+  background:#F2E6A8;box-shadow:2px 7px 12px rgba(46,32,16,.28);transform:rotate(3deg);
+  font:600 17px/1.35 var(--hand);color:#4A4026}
+.sticky small{display:block;font:400 10px var(--mono);letter-spacing:.08em;margin-top:10px;opacity:.7}
+.void-corner{position:absolute;left:-1px;top:-1px;width:66px;height:66px;z-index:7;
+  background:linear-gradient(135deg,rgba(178,58,46,.88) 0 50%,transparent 50%)}
+.void-corner span{position:absolute;top:15px;left:1px;width:68px;transform:rotate(-45deg);
+  font:500 8.5px var(--mono);color:#fff;letter-spacing:.04em;white-space:nowrap}
+.next-issue{position:absolute;left:66px;bottom:-54px;z-index:5;
+  border:1px solid var(--rule);background:#FBF9F3;padding:8px 14px;transform:rotate(-1deg);
+  box-shadow:1px 4px 8px rgba(46,32,16,.18);font:400 10px var(--mono);color:var(--ink2);letter-spacing:.06em}
+.next-issue b{color:var(--ink);font-weight:500}
+.spare-pin{position:absolute;right:96px;bottom:-64px;width:13px;height:13px;border-radius:50%;z-index:5;
+  background:radial-gradient(circle at 34% 30%,#F0E2CE 0 12%,#4E687F 34%,#263F52 100%);
+  box-shadow:1px 3px 4px rgba(40,26,12,.4)}
+
+/* ── 剥离：打印 / 小屏 / 降级 ──────────────────────── */
+@media print{
+  @page{size:A3 portrait;margin:12mm}
+  :root{--red:#1E1C1A;--paper:#fff}
+  body{background:#fff}
+  body[data-scene-trace] .trace,
+  body[data-scene-trace] .trace.approval,
+  body[data-scene-trace] .trace.signatures,
+  body[data-scene-trace] .scene-env,body[data-scene-trace] .deco{display:none!important}
+  .toolbar,.scene-env,.deco,.trace,.pin,.crop-ruler,.binding,.reg,.baseline-ruler,.watermark,
+  .void-corner,.next-issue,.spare-pin{display:none!important}
+  body[data-scene-trace="on"] .hl{background:none}
+  .sheet{width:auto;margin:0;padding:0;box-shadow:none;transform:none}
+  .tier.featured{background:none}
+  .receipt::after,.colorbar{display:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (max-width:768px){
+  .toolbar{position:static}
+  .sheet{width:calc(100vw - 24px);margin:14px auto 40px;padding:28px 20px 34px;transform:none}
+  body[data-scene-trace] .trace,
+  body[data-scene-trace] .trace.approval,
+  body[data-scene-trace] .trace.signatures,
+  body[data-scene-trace] .scene-env,body[data-scene-trace] .deco{display:none!important}
+  .scene-env,.deco,.trace,.pin,.crop-ruler,.binding,.reg,.baseline-ruler,.watermark{display:none!important}
+  body[data-scene-trace="on"] .hl{background:none}
+  .masthead h1{font-size:40px}
+  .masthead-top{flex-direction:column}
+  .issue-meta{text-align:left;grid-template-columns:repeat(3,1fr)}
+  .grid12{display:block;margin:22px 0}
+  .col5{border-left:none;padding-left:0;margin-top:22px;border-top:1px solid var(--rule);padding-top:18px}
+  .price-band{grid-template-columns:1fr}
+  .tier{border-right:none;border-bottom:1px solid var(--rule)}
+  .tier:last-child{border-bottom:none}
+  .tier .price{font-size:48px}
+  .compare{font-size:11px}.compare th,.compare td{padding:7px 6px}
+  .receipt-grid{grid-template-columns:repeat(2,1fr);gap:12px 0}
+  .receipt-grid div:nth-child(2n){border-right:none}
+  .footer{flex-direction:column;align-items:flex-start}
+  .barcode{text-align:left}.barcode .bars{margin-left:0}
+  .colorbar{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
-<body>
-  <div class="wrap">
-    <header data-od-id="header">
-      <h1>One flat rate. No throttling.</h1>
-      <p>Start free. Pick a paid tier the day you outgrow it. Switch yearly billing for two months off.</p>
-      <div class="toggle">
-        <button class="active">Monthly</button>
-        <button>Yearly · save 17%</button>
-      </div>
-    </header>
+<body data-scene-trace="on">
 
-    <section class="tiers" data-od-id="tiers">
-      <div class="tier">
-        <h2>Solo</h2>
-        <p class="desc">For individuals.</p>
-        <div class="price">$8 <small>/ month</small></div>
-        <ul>
-          <li>1 TB storage</li>
-          <li>Block-level sync</li>
-          <li>2 devices</li>
-          <li>Email support</li>
-        </ul>
-        <button class="cta cta-secondary">Choose Solo</button>
+<div class="toolbar" role="group" aria-label="视觉参考样张控制">
+  <span class="scene-note">场景锚点 · 2026.10.08 08:40 · 采购公告栏 · 第 04 版刚钉上</span>
+  <button id="traceToggle" type="button" aria-pressed="true">阅批痕迹 · 开</button>
+</div>
+
+<main class="sheet">
+
+  <!-- L1 环境层 -->
+  <div class="scene-env" aria-hidden="true">
+    <i class="pin tl"></i><i class="pin tr"></i><i class="pin bl"></i><i class="pin br"></i>
+  </div>
+  <div class="deco" aria-hidden="true">
+    <div class="crop-ruler top"></div><div class="crop-ruler bottom"></div>
+    <div class="binding"><i></i><i></i><i></i></div>
+    <svg class="reg tl" viewBox="0 0 18 18"><path d="M9 0v18M0 9h18" stroke="#1E1C1A" stroke-width=".7"/><circle cx="9" cy="9" r="3.2" fill="none" stroke="#1E1C1A" stroke-width=".7"/></svg>
+    <svg class="reg tr" viewBox="0 0 18 18"><path d="M9 0v18M0 9h18" stroke="#1E1C1A" stroke-width=".7"/><circle cx="9" cy="9" r="3.2" fill="none" stroke="#1E1C1A" stroke-width=".7"/></svg>
+    <svg class="reg bl" viewBox="0 0 18 18"><path d="M9 0v18M0 9h18" stroke="#1E1C1A" stroke-width=".7"/><circle cx="9" cy="9" r="3.2" fill="none" stroke="#1E1C1A" stroke-width=".7"/></svg>
+    <svg class="reg br" viewBox="0 0 18 18"><path d="M9 0v18M0 9h18" stroke="#1E1C1A" stroke-width=".7"/><circle cx="9" cy="9" r="3.2" fill="none" stroke="#1E1C1A" stroke-width=".7"/></svg>
+    <div class="baseline-ruler"></div>
+    <div class="watermark">SPECIMEN<small>REV.04</small></div>
+  </div>
+
+  <!-- L2 痕迹层：每一处对应剧本里的一个人、一个动作 -->
+  <div class="trace void-corner" aria-hidden="true" data-demo><span>第 03 版 作废</span></div>
+  <div class="trace next-issue" aria-hidden="true" data-demo>下期预告 · <b>第 05 版</b> 拟于 12.20 发布 · 增补席位阶梯报价</div>
+  <div class="trace spare-pin" aria-hidden="true" data-demo></div>
+  <div class="trace sticky" aria-hidden="true" data-demo>10.10 前交回执<small>CG / 采购组</small></div>
+
+  <!-- L0 报头 -->
+  <header class="masthead">
+    <div class="masthead-top">
+      <div class="issue">云栖协作 · 价目专版<span>YUNQI COLLAB / PRICE SHEET</span></div>
+      <div class="issue-meta" data-demo>
+        <div><b>第 04 版</b>REV.04</div>
+        <div><b>2026.10.08</b>生效日</div>
+        <div><b>2026.12.31</b>有效至</div>
       </div>
-      <div class="tier featured">
-        <span class="featured-pill">Recommended</span>
-        <h2>Team</h2>
-        <p class="desc">For teams up to 50 people.</p>
-        <div class="price">$14 <small>/ seat / month</small></div>
-        <ul>
-          <li>5 TB pooled storage</li>
-          <li>Shared folders & granular roles</li>
-          <li>Unlimited devices</li>
-          <li>Audit log + usage analytics</li>
-          <li>Priority support</li>
-        </ul>
-        <button class="cta cta-primary">Choose Team</button>
-      </div>
-      <div class="tier">
-        <h2>Enterprise</h2>
-        <p class="desc">SSO, on-prem keys, 99.99% SLA.</p>
-        <div class="price">Custom</div>
-        <ul>
-          <li>Unlimited storage</li>
-          <li>SAML / SCIM provisioning</li>
-          <li>On-prem encryption keys</li>
-          <li>Dedicated CSM</li>
-        </ul>
-        <button class="cta cta-secondary">Talk to sales</button>
-      </div>
+    </div>
+    <h1>2026 Q4 <em>价目专版</em></h1>
+    <div class="masthead-sub">
+      <span data-demo>刊号 <strong>YQ-PRICE-04</strong> · 采购编号 <strong>CG-2026-0417</strong></span>
+      <span>适用范围 <strong>产品与研发团队 · 20 人席位</strong></span>
+    </div>
+  </header>
+
+  <!-- L0 跨栏导语 7 + 5 -->
+  <div class="grid12">
+    <section class="col7">
+      <p class="eyebrow">本次调价说明 / Editorial</p>
+      <p class="lede">第 04 版起，团队版席位上限由 15 人调整为 25 人，年付折扣由 8.3 折调整为 8 折；基础版功能不变。<span class="hl">对 20 人团队而言，团队版刚好够用</span>，无需按企业版另行询价。</p>
+      <p class="note">旧版（第 03 版）自 2026.10.08 起作废；存量合同按原价执行至到期，续签时适用本版。页面价码均为「年付每月折算价」，不含税。</p>
     </section>
-
-    <section class="compare" data-od-id="compare">
-      <h3>Plan comparison</h3>
-      <table>
-        <thead><tr><th>Feature</th><th>Solo</th><th>Team</th><th>Enterprise</th></tr></thead>
+    <aside class="col5">
+      <p class="eyebrow">采购登记 / Record</p>
+      <table class="meta-table">
         <tbody>
-          <tr><td>Block-level sync</td><td class="has">✓</td><td class="has">✓</td><td class="has">✓</td></tr>
-          <tr><td>End-to-end encryption</td><td class="has">✓</td><td class="has">✓</td><td class="has">✓</td></tr>
-          <tr><td>Shared folders</td><td class="no">—</td><td class="has">✓</td><td class="has">✓</td></tr>
-          <tr><td>SAML / SCIM</td><td class="no">—</td><td class="no">—</td><td class="has">✓</td></tr>
-          <tr><td>Audit log</td><td class="no">—</td><td class="has">✓</td><td class="has">✓</td></tr>
-          <tr><td>SLA</td><td class="no">—</td><td>99.9%</td><td>99.99%</td></tr>
-          <tr><td>Support</td><td>Email</td><td>Priority</td><td>Dedicated CSM</td></tr>
+          <tr data-demo><th>采购编号</th><td>CG-2026-0417</td></tr>
+          <tr data-demo><th>预算会日期</th><td>2026.10.10</td></tr>
+          <tr data-demo><th>回执截止</th><td>2026.10.10 12:00</td></tr>
+          <tr><th>计费币种</th><td>CNY / 人民币</td></tr>
+          <tr><th>核准方式</th><td>采供核准章 + 双人签收</td></tr>
         </tbody>
       </table>
-    </section>
-
-    <section class="faq" data-od-id="faq">
-      <h3>Common questions</h3>
-      <details><summary>Can I change tiers mid-month?</summary><p>Yes. Switching upward charges a prorated difference; downgrades take effect at the next billing cycle.</p></details>
-      <details><summary>Is there a free tier?</summary><p>14-day free trial on every paid tier. No credit card required.</p></details>
-      <details><summary>How does seat-based billing work for Team?</summary><p>You pay per active seat per month. Inactive seats automatically free up after 30 days; we'll prorate the credit.</p></details>
-    </section>
+    </aside>
   </div>
+
+  <!-- L0 横向价格带 -->
+  <div class="section-label"><h2>档位与价码</h2><span>PLANS / 共线比读</span></div>
+  <section class="price-band" aria-label="三档定价">
+    <div class="tier">
+      <div class="num">01 / STARTER</div>
+      <h3>基础版</h3>
+      <p class="desc">小团队试用，含基础看板与 2 GB 存储</p>
+      <div class="price"><span class="cur">¥</span>0</div>
+      <div class="per">/ 席 / 月 · 月付与年付同价</div>
+      <div class="cap">席位上限 5 人 · 社区支持</div>
+    </div>
+    <div class="tier featured">
+      <div class="stamp" aria-hidden="true">荐</div>
+      <div class="num">02 / TEAM</div>
+      <h3>团队版</h3>
+      <p class="desc">含自动化规则与审计日志，适配 20 人研发团队</p>
+      <div class="price"><span class="cur">¥</span>99
+        <svg class="trace circle-price" viewBox="0 0 186 88" aria-hidden="true">
+          <path d="M20 46 C16 20,58 7,102 10 C148 13,168 31,163 55 C158 79,112 84,68 80 C30 77,13 66,17 47"
+                fill="none" stroke="#B23A2E" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="per">/ 席 / 月 · 年付折算（月付 ¥119）</div>
+      <div class="cap">席位上限 25 人 · 200 GB · 工作日 8h 支持</div>
+      <div class="trace hand-choice" aria-hidden="true" data-demo>就选这个</div>
+    </div>
+    <div class="tier">
+      <div class="num">03 / ENTERPRISE</div>
+      <h3>企业版</h3>
+      <p class="desc">SSO、私有部署与 7×24 专属支持，需询价</p>
+      <div class="price" style="font-size:38px;letter-spacing:0">【待补】</div>
+      <div class="per">/ 席 / 月 · 报价单另附</div>
+      <div class="cap">席位不限 · 由采购组发起询价</div>
+    </div>
+  </section>
+  <p class="price-note">※ 年付一次性结算 12 个月；¥99 × 20 席 × 12 月 = ¥23,760 / 年。企业版报价字段缺失，保留【待补】。</p>
+
+  <!-- L0 特性举证表 -->
+  <div class="section-label"><h2>特性举证</h2><span>COMPARISON / 细线表</span></div>
+  <table class="compare">
+    <caption>第 04 版档位特性对照 · 2026.10.08 生效</caption>
+    <thead><tr><th scope="col">特性</th><th scope="col">基础版</th><th scope="col">团队版</th><th scope="col">企业版</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">席位上限</th><td>5 人</td><td>25 人</td><td>不限</td></tr>
+      <tr><th scope="row">看板与任务</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><th scope="row">存储空间</th><td>2 GB</td><td>200 GB</td><td>不限</td></tr>
+      <tr><th scope="row">自动化规则</th><td class="no">–</td><td>50 条 / 月</td><td>不限</td></tr>
+      <tr><th scope="row">审计日志</th><td class="no">–</td><td>✓ 保留 180 天</td><td>✓ 保留 3 年</td></tr>
+      <tr><th scope="row">SSO / SAML</th><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+      <tr><th scope="row">私有部署</th><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+      <tr><th scope="row">支持响应</th><td>社区</td><td>工作日 8h</td><td>7×24 专属</td></tr>
+    </tbody>
+  </table>
+
+  <!-- L0 读者来信 -->
+  <section class="faq">
+    <div class="section-label"><h2>读者来信</h2><span>FAQ / 问与答</span></div>
+    <details open><summary>20 人团队要按 20 席还是 25 席付费？</summary><p>按实际席位 20 席计费，25 人是上限不是下限；年付每月折算价 ¥99，即 ¥99 × 20 × 12 = ¥23,760 / 年。</p></details>
+    <details><summary>年中加人怎么算？</summary><p>按剩余月份折算补差，不重新起算周期；减席不退款，下一周期生效。</p></details>
+    <details><summary>第 03 版已签的合同受影响吗？</summary><p>不受影响，存量合同按原价执行至到期，续签时适用第 04 版。</p></details>
+    <details><summary>税费与发票？</summary><p>页面价均为不含税价，开具 6% 增值税专用发票；开票信息以回执为准。</p></details>
+    <details><summary>企业版为什么没有价码？</summary><p>涉及私有部署与 SLA 定制，需由采购组发起询价，报价单另附。</p></details>
+  </section>
+
+  <!-- L0 订阅回执：场景闭环 -->
+  <section class="receipt" aria-label="订阅回执">
+    <div class="receipt-head"><h2>订阅回执 · 撕下交回采购组</h2><span data-demo>RECEIPT / CG-2026-0417-04</span></div>
+    <dl class="receipt-grid">
+      <div><dt>档位 PLAN</dt><dd></dd></div>
+      <div><dt>席位数 SEATS</dt><dd></dd></div>
+      <div><dt>年付金额 AMOUNT</dt><dd></dd></div>
+      <div><dt>核准 APPROVED</dt><dd></dd></div>
+      <div><dt>签收 RECEIVED</dt><dd></dd></div>
+    </dl>
+    <div class="trace approval" aria-hidden="true" data-demo><div><span>采供核准</span><small>REV.04 · 10.09</small></div></div>
+    <div class="trace signatures" aria-hidden="true" data-demo>
+      <span>王敏 10.08</span><span>陈屿 10.08</span><span>李澈 10.09</span>
+    </div>
+  </section>
+
+  <!-- L0 脚注 + 条码 + 色标 -->
+  <footer class="footer">
+    <div class="footnotes">
+      <b>计费口径</b> 自然月计费，年付一次性结算 12 个月；页面价为不含税价。<br>
+      <b>税费</b> 开具 6% 增值税专用发票，开票信息以回执为准。<br>
+      <b>生效与解释</b> 本版自 2026.10.08 生效，与第 03 版冲突处以本版为准。<br>
+      <b>版本</b> 第 04 版 / REV.04 · 印次 2026.10 · 有效至 2026.12.31
+    </div>
+    <div class="barcode">
+      <div class="bars" aria-hidden="true"></div>
+      <div class="code">CG-2026-0417-04</div>
+      <div class="colorbar" aria-hidden="true">
+        <i style="background:#F7F5F0"></i><i style="background:#D8D4CC"></i>
+        <i style="background:#6E6A62"></i><i style="background:#1E1C1A"></i>
+        <i style="background:#E0C9B8"></i><i style="background:#D69A90"></i>
+        <i style="background:#B23A2E"></i><i style="background:#7E241C"></i>
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+  document.documentElement.classList.add('js');
+  (function () {
+    var btn = document.getElementById('traceToggle');
+    var q = new URLSearchParams(location.search).get('trace');
+    if (q === 'off' || q === 'on') document.body.dataset.sceneTrace = q;
+    function sync() {
+      var on = document.body.dataset.sceneTrace === 'on';
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = '阅批痕迹 · ' + (on ? '开' : '关');
+    }
+    btn.addEventListener('click', function () {
+      document.body.dataset.sceneTrace = document.body.dataset.sceneTrace === 'on' ? 'off' : 'on';
+      sync();
+    });
+    sync();
+  })();
+</script>
 </body>
 </html>

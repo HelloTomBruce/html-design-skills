@@ -1,122 +1,434 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<title>林清禾 · 简历</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>林清禾 · 举证式履历 · 卷宗 03/30</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<!--
+  scene / 场景锚点五问
+  1 谁在读      : 技术面试官 / 复试评委（已看过 30 份，这是第 3 份）；另有 ATS 这个非人类读者
+  2 什么时候    : 04.17 14:50，一下午第 3 场，桌上有咖啡，前两份卷宗已合上
+  3 物理事实    : A4 冷灰档案纸，左上角长尾夹，纸面有杯底压痕，微微右倾
+  4 谁动过它    : 初审盖过三枚戳记、荧光笔划过量化数据、写了「深挖 ↑」、两轮已签名
+  5 读完做什么  : 圈出要追问的数字，在第 3 轮签名位写下结论（所以第 3 轮必须空着）
+
+  三层证据：L0 内容层（永不剥离，ATS 态仍线性完整） / L1 环境层（≤12%） / L2 痕迹层（可一键剥离）
+  两个正交开关：data-scene-trace（叙事增强）与 data-ats（机器线性态）。
+  本文件是视觉参考样张，默认 trace=on / ats=off 以展示完整设计意图；
+  生成真实投递物时 <body data-scene-trace="off">，打印 / 导出 PDF / ATS / 移动端一律剥离 L1+L2。
+  ATS 态隐藏边注，但每条 bullet 内的 .evidence-inline 会把举证出处以纯文本补回，信息零丢失。
+  示意人名、印章、虚构日期与演示用举证出处均标 `data-demo`，真实投递前可一次性清除
+  （document.querySelectorAll('[data-demo]').forEach(el => el.remove())）。
+-->
 <style>
-  body { background:#e9e6df; font-family:'Inter','Noto Sans SC',sans-serif; color:#1a1a1a; padding:32px 0; -webkit-font-smoothing:antialiased; }
-  .page { width:210mm; min-height:297mm; margin:0 auto; background:#fff; padding:18mm 16mm; box-shadow:0 30px 60px -20px rgba(0,0,0,0.18); }
-  .accent { color:#1f4d8f; }
-  .accent-bar { display:inline-block; width:24px; height:2px; background:#1f4d8f; vertical-align:middle; margin-right:10px; }
-  .section h2 { font-size:11px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:#1f4d8f; margin:0 0 14px; }
-  .role { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
-  .role .meta { font-size:11px; color:#6b6760; font-family:'Inter',sans-serif; white-space:nowrap; tabular-nums:auto; }
-  ul.bullets { list-style:none; padding:0; margin:8px 0 16px; }
-  ul.bullets li { position:relative; padding-left:14px; font-size:13px; line-height:1.65; color:#262421; margin-bottom:4px; }
-  ul.bullets li::before { content:""; position:absolute; left:0; top:9px; width:5px; height:5px; background:#1f4d8f; border-radius:1px; }
-  @media print { body { background:#fff; padding:0; } .page { box-shadow:none; } }
+:root{
+  --paper:#F4F3EF; --ink:#1C1B19; --ink2:#6C6962; --rule:#D9D6CE;
+  --blue:#2F4E8C; --walnut:#6B5340; --hi:#E8D94A;
+  --sans:'Noto Sans SC',sans-serif; --serif:'Noto Serif SC',serif;
+  --mono:'JetBrains Mono',monospace; --hand:'Caveat','Ma Shan Zheng',cursive;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink); font:12px/1.7 var(--sans);
+  background-color:#6B5340;
+  background-image:
+    repeating-linear-gradient(93deg,rgba(255,255,255,.022) 0 1px,transparent 1px 7px),
+    repeating-linear-gradient(93deg,rgba(0,0,0,.055) 0 1px,transparent 1px 26px),
+    linear-gradient(180deg,rgba(255,255,255,.055),rgba(0,0,0,.16));
+  -webkit-font-smoothing:antialiased;
+}
+.toolbar{
+  position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  gap:10px;flex-wrap:wrap;padding:10px 18px;background:rgba(22,17,12,.94);
+  color:#F4F3EF;font-size:11px;letter-spacing:.02em;
+}
+.toolbar .scene-note{opacity:.78;font:400 10px var(--mono);margin-right:8px}
+.toolbar button{
+  font:500 11px var(--sans);cursor:pointer;padding:6px 13px;border:1px solid rgba(244,243,239,.42);
+  border-radius:2px;background:transparent;color:inherit;transition:background .16s ease;
+}
+.toolbar button:hover{background:rgba(244,243,239,.12)}
+.toolbar button[aria-pressed="true"]{background:#2F4E8C;border-color:#2F4E8C}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #2F4E8C;outline-offset:2px}
+
+/* ── 卷宗纸 A4 ─────────────────────────────────────── */
+.sheet{
+  position:relative;width:210mm;min-height:297mm;margin:40px auto 92px;
+  padding:14mm 15mm 44mm;background:var(--paper);transform:rotate(.32deg);
+  box-shadow:0 2px 3px rgba(20,12,4,.24),0 32px 60px -18px rgba(20,12,4,.6);
+}
+.scene-env,.deco,.trace{pointer-events:none}
+
+/* ── L1 环境层 / 功能性装饰 ────────────────────────── */
+.archive-holes{position:absolute;left:6mm;top:36%;display:flex;flex-direction:column;gap:104px;z-index:2}
+.archive-holes::before{content:"";position:absolute;top:-40px;bottom:-40px;left:50%;border-left:1px dashed rgba(108,105,98,.34)}
+.archive-holes i{width:9px;height:9px;border:1px solid rgba(108,105,98,.6);border-radius:50%;background:var(--paper);z-index:1}
+.baseline-ruler{position:absolute;right:5mm;top:52mm;width:12px;height:132mm;opacity:.2;
+  background:repeating-linear-gradient(to bottom,var(--ink) 0 1px,transparent 1px 6px)}
+.cup-ring{position:absolute;right:4mm;top:7mm;width:74px;height:74px;border-radius:50%;z-index:1;
+  border:1px solid rgba(108,105,98,.13);box-shadow:inset 0 0 0 5px rgba(108,105,98,.045),0 0 0 1px rgba(108,105,98,.07)}
+.binder-clip{position:absolute;left:34mm;top:-13px;width:52px;height:34px;z-index:14}
+.pen{position:absolute;right:-118px;bottom:70mm;width:150px;height:12px;z-index:13;transform:rotate(-27deg)}
+.tag-retest{position:absolute;right:-18px;top:52mm;z-index:8;transform:rotate(4deg);
+  background:var(--blue);color:#F4F3EF;font:500 10px var(--mono);letter-spacing:.14em;
+  padding:7px 16px;box-shadow:1px 4px 8px rgba(20,12,4,.3)}
+
+/* ── L0 报头 ───────────────────────────────────────── */
+.dossier-head{position:relative;z-index:3;border-top:1px solid var(--ink);padding-top:7px}
+.dossier-meta{display:flex;justify-content:space-between;gap:16px;
+  font:400 9px var(--mono);letter-spacing:.14em;color:var(--ink2)}
+.dossier-meta b{color:var(--ink);font-weight:500}
+.dossier-head h1{font:700 42px/1.1 var(--sans);letter-spacing:-.02em;margin:16px 0 3px}
+.role-line{font:500 13px var(--sans);color:var(--blue);letter-spacing:.04em}
+.contact{display:flex;flex-wrap:wrap;gap:0;margin-top:10px;font:400 10px var(--mono);color:var(--ink2)}
+.contact span{padding:0 10px;border-right:1px solid var(--rule)}
+.contact span:first-child{padding-left:0}
+.contact span:last-child{border-right:none}
+.head-rule{border-bottom:1px solid var(--ink);margin-top:13px}
+
+/* ── L0 举证摘要 ───────────────────────────────────── */
+.summary{position:relative;z-index:3;margin:16px 0 18px}
+.summary .positioning{font:400 12px/1.8 var(--sans);margin:0 0 12px;max-width:68ch}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.metrics div{padding:8px 10px 9px;border-right:1px solid var(--rule)}
+.metrics div:first-child{padding-left:0}
+.metrics div:last-child{border-right:none}
+.metrics b{display:block;font:700 24px/1.1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.metrics small{display:block;font:400 9px var(--mono);letter-spacing:.1em;color:var(--ink2);margin-top:4px}
+.metrics sup{font-size:9px;vertical-align:super;color:var(--blue)}
+
+/* ── L0 8:4 栅格 ──────────────────────────────────── */
+.grid84{position:relative;z-index:3;display:grid;grid-template-columns:8fr 4fr;column-gap:0}
+.main-col{padding-right:20px}
+.margin-notes{border-left:1px solid var(--rule);padding-left:18px}
+.sec-label{font:500 10px var(--mono);letter-spacing:.2em;color:var(--blue);margin:0 0 10px;text-transform:uppercase}
+.sec-label::before{content:"";display:inline-block;width:16px;height:1px;background:var(--blue);vertical-align:middle;margin-right:8px}
+.block{margin-bottom:16px}
+.role{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 3px}
+.role h3{font:700 13px var(--sans);margin:0}
+.role .when{font:400 10px var(--mono);color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.role .org{font:400 10px var(--mono);color:var(--ink2);letter-spacing:.06em;margin-bottom:5px}
+ul.bullets{list-style:none;padding:0;margin:0 0 2px}
+ul.bullets li{position:relative;padding-left:13px;font-size:11.5px;line-height:1.72;margin-bottom:3px;scroll-margin-top:12px}
+ul.bullets li::before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;background:var(--blue)}
+sup.cite{font:500 9px var(--mono);color:var(--blue);vertical-align:super;margin-left:2px;letter-spacing:0}
+sup.cite a{color:inherit;text-decoration:none}
+sup.cite a:hover{text-decoration:underline}
+.evidence-inline{display:none}
+.hl{}
+.impact{display:flex;gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.impact div{flex:1;padding:9px 10px 9px 0;border-right:1px solid var(--rule)}
+.impact div:last-child{border-right:none;padding-left:10px}
+.impact .pair{font:700 18px var(--serif);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.impact .pair em{font-style:normal;color:var(--blue)}
+.impact small{display:block;font:400 9px var(--mono);color:var(--ink2);margin-top:3px}
+.kv{width:100%;border-collapse:collapse;font-size:11px}
+.kv th,.kv td{text-align:left;padding:5px 0;border-top:1px solid var(--rule);vertical-align:top}
+.kv th{font:400 9px var(--mono);letter-spacing:.1em;color:var(--ink2);width:23%}
+.kv tr:first-child th,.kv tr:first-child td{border-top:none}
+.kv td a{color:var(--blue);text-decoration:none}
+
+/* ── L0 边注举证索引 ──────────────────────────────── */
+.evidence-list{list-style:none;padding:0;margin:0}
+.evidence-list li{padding:0 0 9px;margin-bottom:9px;border-bottom:1px solid var(--rule);scroll-margin-top:20px}
+.evidence-list li:last-child{border-bottom:none}
+.evidence-list .idx{display:inline-block;font:700 10px var(--mono);color:var(--blue);margin-bottom:3px}
+.evidence-list a.idx{text-decoration:none}
+.evidence-list a.idx:hover{text-decoration:underline}
+.evidence-list .src{font:400 10px/1.65 var(--mono);color:var(--ink);display:block}
+.evidence-list .meta{font:400 9px/1.6 var(--mono);color:var(--ink2);display:block;margin-top:2px}
+.evidence-note{font:400 9px/1.7 var(--mono);color:var(--ink2);border-top:1px solid var(--rule);padding-top:8px;margin-top:4px}
+
+/* ── L0 页脚 ───────────────────────────────────────── */
+.dossier-foot{position:absolute;left:15mm;right:15mm;bottom:7mm;z-index:3;
+  display:flex;justify-content:space-between;border-top:1px solid var(--ink);padding-top:6px;
+  font:400 9px var(--mono);letter-spacing:.14em;color:var(--ink2)}
+
+/* ── L2 痕迹层 ─────────────────────────────────────── */
+body .trace{display:none!important}
+body[data-scene-trace="on"] .trace{display:block!important}
+body[data-scene-trace="on"] .trace.review-bar{display:grid!important}
+body[data-scene-trace="on"] .trace.sign-row{display:flex!important}
+body[data-scene-trace="on"] .hl{background:linear-gradient(transparent 34%,rgba(232,217,74,.6) 34% 92%,transparent 92%)}
+.review-bar{position:absolute;left:15mm;right:15mm;bottom:14mm;z-index:6;
+  grid-template-columns:1fr 1.25fr;gap:20px;border-top:1px dashed rgba(108,105,98,.5);padding-top:12px}
+.review-bar .rv-title{font:500 9px var(--mono);letter-spacing:.2em;color:var(--ink2);margin:0 0 9px}
+.stamps{display:flex;gap:9px;flex-wrap:wrap}
+.stamps i{width:56px;height:56px;border:1.5px solid var(--blue);color:var(--blue);
+  display:grid;place-items:center;text-align:center;font:500 9px/1.5 var(--mono);letter-spacing:.04em;
+  transform:rotate(-3deg);opacity:.78}
+.stamps i:nth-child(2){transform:rotate(2deg)}.stamps i:nth-child(3){transform:rotate(-1deg)}
+.stamps i small{display:block;font-size:8px;opacity:.8}
+.sign-row{display:flex;gap:0;flex-direction:column}
+.sign-row div{display:flex;align-items:baseline;gap:10px;padding:3px 0;
+  border-bottom:1px solid rgba(108,105,98,.4);min-height:25px}
+.sign-row div span{font:400 9px var(--mono);color:var(--ink2);letter-spacing:.08em;white-space:nowrap;width:76px}
+.sign-row div .sig{font:600 18px var(--hand);color:#2B3A55;letter-spacing:.02em}
+.sign-row div.empty .sig{color:var(--ink2);font:400 9px var(--mono);opacity:.7}
+.hand-note{position:absolute;right:-54px;top:96mm;z-index:7;transform:rotate(-7deg);
+  font:600 26px/1 var(--hand);color:#2B3A55;white-space:nowrap}
+.comment-box{position:absolute;right:-138px;top:122mm;width:136px;z-index:7;
+  border:1px dashed rgba(47,78,140,.6);padding:9px 11px;transform:rotate(-1.5deg);
+  background:rgba(244,243,239,.72);font:500 14px/1.5 var(--hand);color:#2B3A55}
+.comment-box small{display:block;font:400 9px var(--mono);letter-spacing:.1em;color:var(--ink2);margin-bottom:5px}
+
+/* ── ATS / 机器线性态：信息零丢失 ──────────────────── */
+body[data-ats="on"]{background:#fff;font-family:Arial,'Noto Sans SC',sans-serif}
+body[data-ats="on"][data-scene-trace] .trace,
+body[data-ats="on"][data-scene-trace] .scene-env,
+body[data-ats="on"] .deco{display:none!important}
+body[data-ats="on"] .toolbar{position:static}
+body[data-ats="on"] .sheet{width:auto;max-width:210mm;min-height:0;margin:0 auto;padding:18mm 16mm;
+  background:#fff;box-shadow:none;transform:none}
+body[data-ats="on"] .grid84{display:block}
+body[data-ats="on"] .main-col{padding-right:0;width:100%}
+body[data-ats="on"] .margin-notes{display:none!important}
+body[data-ats="on"] .evidence-inline{display:block;font:400 10px/1.6 var(--mono);color:var(--ink2);padding-left:13px;margin-top:2px}
+body[data-ats="on"] sup.cite{font-size:inherit;vertical-align:baseline;color:inherit}
+body[data-ats="on"] sup.cite a{color:inherit}
+body[data-ats="on"] .hl{background:none!important}
+body[data-ats="on"] .dossier-foot{position:static;margin-top:18px;left:auto;right:auto;bottom:auto}
+body[data-ats="on"] .metrics b,body[data-ats="on"] .impact .pair{color:var(--ink)}
+body[data-ats="on"] .sec-label,body[data-ats="on"] .role-line{color:var(--ink)}
+body[data-ats="on"] .cup-ring,body[data-ats="on"] .binder-clip,body[data-ats="on"] .pen,
+body[data-ats="on"] .tag-retest,body[data-ats="on"] .archive-holes,body[data-ats="on"] .baseline-ruler{display:none!important}
+
+/* ── 剥离：打印 / 小屏 ─────────────────────────────── */
+@media print{
+  @page{size:A4 portrait;margin:14mm}
+  :root{--blue:#1C1B19;--paper:#fff}
+  body{background:#fff;font-family:Arial,'Noto Sans SC',sans-serif}
+  html body[data-scene-trace] .trace,
+  html body[data-scene-trace] .trace.review-bar,
+  html body[data-scene-trace] .trace.sign-row,
+  html body[data-scene-trace] .scene-env,
+  html body[data-scene-trace] .deco,
+  .toolbar,.cup-ring,.binder-clip,.pen,.tag-retest,.archive-holes,.baseline-ruler{display:none!important}
+  html body[data-scene-trace] .hl{background:none!important}
+  .sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;transform:none}
+  .grid84{display:block}
+  .main-col{padding-right:0;width:100%}
+  .margin-notes{display:none!important}
+  .evidence-inline{display:block;font:400 10px/1.5 var(--mono);color:#444;padding-left:13px;margin-top:2px}
+  sup.cite{font-size:inherit;vertical-align:baseline;color:inherit}
+  sup.cite a{color:inherit;text-decoration:none}
+  .dossier-foot{position:static;margin-top:14px;left:auto;right:auto;bottom:auto}
+  .block{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (max-width:768px){
+  .toolbar{position:static}
+  .sheet{width:calc(100vw - 20px);min-height:0;margin:12px auto 32px;padding:24px 18px 30px;transform:none}
+  html body[data-scene-trace] .trace,
+  html body[data-scene-trace] .trace.review-bar,
+  html body[data-scene-trace] .trace.sign-row,
+  html body[data-scene-trace] .scene-env,
+  html body[data-scene-trace] .deco,
+  .cup-ring,.binder-clip,.pen,.tag-retest,.archive-holes,.baseline-ruler{display:none!important}
+  html body[data-scene-trace] .hl{background:none!important}
+  .grid84{display:block}
+  .main-col{padding-right:0;width:100%}
+  .margin-notes{border-left:none;padding-left:0;margin-top:22px;border-top:1px solid var(--rule);padding-top:16px}
+  .dossier-head h1{font-size:32px}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .metrics div{border-bottom:1px solid var(--rule)}
+  .dossier-foot{position:static;margin-top:22px;left:auto;right:auto;bottom:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body>
-<div class="page">
-  <header class="pb-7 mb-7" style="border-bottom:1px solid #e7e5e0">
-    <h1 class="text-[42px] font-bold tracking-tight leading-none mb-3">林清禾</h1>
-    <div class="text-[12.5px] text-[#1f4d8f] font-medium tracking-wide mb-3">高级前端工程师 · Senior Frontend Engineer</div>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[#5a564e]">
-      <span>📍 上海</span><span class="opacity-30">|</span>
-      <span>✉ qinghe.lin@example.com</span><span class="opacity-30">|</span>
-      <span>github.com/qinghelin</span><span class="opacity-30">|</span>
-      <span>linkedin.com/in/qinghe</span>
+<body data-scene-trace="on" data-ats="off">
+
+<div class="toolbar" role="group" aria-label="视觉参考样张控制">
+  <span class="scene-note">场景锚点 · 04.17 14:50 · 复试评审桌 · 第 3 份卷宗</span>
+  <button id="traceToggle" type="button" aria-pressed="true">阅批痕迹 · 开</button>
+  <button id="atsToggle" type="button" aria-pressed="false">ATS / 打印态 · 关</button>
+</div>
+
+<main class="sheet">
+
+  <!-- L1 环境层 -->
+  <div class="scene-env" aria-hidden="true">
+    <svg class="binder-clip" viewBox="0 0 52 34">
+      <path d="M8 30 L14 4 Q16 1 20 1 L32 1 Q36 1 38 4 L44 30" fill="none" stroke="#4A4A48" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="4" y="27" width="44" height="6" rx="1.5" fill="#5A5A56"/>
+      <rect x="4" y="27" width="44" height="2" rx="1" fill="#8C8C86"/>
+    </svg>
+    <div class="cup-ring"></div>
+    <svg class="pen" viewBox="0 0 150 12">
+      <rect x="0" y="3" width="118" height="6" rx="3" fill="#26364F"/>
+      <rect x="106" y="3" width="12" height="6" fill="#C0B7A3"/>
+      <path d="M118 3 L150 6 L118 9 Z" fill="#8C8C86"/>
+      <path d="M145 5 L150 6 L145 7 Z" fill="#1C1B19"/>
+    </svg>
+    <div class="tag-retest" data-demo>待复试 / ROUND 03</div>
+  </div>
+  <div class="deco" aria-hidden="true">
+    <div class="archive-holes"><i></i><i></i></div>
+    <div class="baseline-ruler"></div>
+  </div>
+
+  <!-- L2 痕迹层 -->
+  <div class="trace hand-note" aria-hidden="true" data-demo>深挖 ↑</div>
+  <div class="trace comment-box" aria-hidden="true" data-demo><small>面试官批注</small>3.2x 怎么测的？<br>深挖 7 条业务线</div>
+
+  <!-- L0 卷宗抬头 -->
+  <header class="dossier-head">
+    <div class="dossier-meta" data-demo>
+      <span>档案编号 <b>HR-2026-0417</b></span>
+      <span>卷宗序号 <b>03 / 30</b></span>
+      <span>收件日期 <b>2026.04.17</b></span>
     </div>
+    <h1>林清禾</h1>
+    <div class="role-line">高级前端工程师 · Senior Frontend Engineer</div>
+    <div class="contact">
+      <span>上海</span><span>qinghe.lin@example.com</span>
+      <span>github.com/qinghelin</span><span>linkedin.com/in/qinghe</span>
+    </div>
+    <div class="head-rule"></div>
   </header>
 
-  <section class="section mb-6">
-    <h2><span class="accent-bar"></span>个人简介</h2>
-    <p class="text-[13.5px] leading-[1.75] text-[#262421]">8 年前端经验, 主导过 50M+ MAU 产品的设计系统重构, 目前专注于 AI-assisted 开发工具链的产品化。</p>
+  <!-- L0 举证摘要 -->
+  <section class="summary">
+    <p class="positioning">8 年前端经验，主导过 <span class="hl">50M+ MAU</span> 产品的设计系统重构，目前专注于 AI-assisted 开发工具链的产品化。</p>
+    <div class="metrics" aria-label="关键指标">
+      <div><b>8<sup class="cite"><a href="#e1">[1]</a></sup></b><small>年前端经验</small></div>
+      <div><b>50M+</b><small>MAU 产品规模</small></div>
+      <div><b>7</b><small>业务线采用</small></div>
+      <div><b>80k+</b><small>NPM 月下载</small></div>
+      <div><b>92%</b><small>TS 覆盖率</small></div>
+    </div>
   </section>
 
-  <div class="grid grid-cols-12 gap-8">
-    <div class="col-span-8">
-      <section class="section mb-7">
-        <h2><span class="accent-bar"></span>工作经历</h2>
+  <div class="grid84">
+    <!-- L0 主栏 8 -->
+    <div class="main-col">
+      <section class="block">
+        <p class="sec-label">工作经历 / Experience</p>
 
-        <div class="mb-5">
-          <div class="role">
-            <div><span class="font-semibold text-[14.5px]">Acme AI</span> <span class="text-[#5a564e] text-[13px]">— 高级前端工程师</span></div>
-            <div class="meta">2023.06 - 至今</div>
-          </div>
-          <ul class="bullets">
-            <li>设计并主导了内部 AI 编辑器产品 (从 0 到 1), 6 个月内 DAU 达到 <span class="font-semibold accent">12k</span>, 内部 NPS <span class="font-semibold accent">68</span></li>
-            <li>把团队 React 16 全量升级到 React 19, <span class="font-semibold accent">0 线上回归</span>, 编译速度提升 <span class="font-semibold accent">3.2 倍</span></li>
-            <li>抽象组件库, 在 7 个业务线被采用, NPM 月下载 <span class="font-semibold accent">80k+</span></li>
-          </ul>
-        </div>
-
-        <div class="mb-5">
-          <div class="role">
-            <div><span class="font-semibold text-[14.5px]">字节跳动</span> <span class="text-[#5a564e] text-[13px]">— 前端工程师</span></div>
-            <div class="meta">2020.07 - 2023.05</div>
-          </div>
-          <ul class="bullets">
-            <li>主导抖音 PC 后台从 webpack → vite 的迁移, 冷启动从 <span class="font-semibold accent">18s</span> 降到 <span class="font-semibold accent">2.4s</span></li>
-            <li>设计了一套低代码表单引擎, 服务公司 30+ 后台业务, 累计节省人天 <span class="font-semibold accent">800+</span></li>
-            <li>带 4 人小队, 推动团队 TypeScript 强类型覆盖率 <span class="font-semibold accent">53% → 92%</span></li>
-          </ul>
-        </div>
-
-        <div class="mb-2">
-          <div class="role">
-            <div><span class="font-semibold text-[14.5px]">美团</span> <span class="text-[#5a564e] text-[13px]">— 实习前端</span></div>
-            <div class="meta">2019.06 - 2019.09</div>
-          </div>
-          <ul class="bullets">
-            <li>完成外卖商家端两个核心页面的 Vue 2 → Vue 3 迁移</li>
-            <li>写了一篇内部分享《组件设计的 5 个气味》, 被收藏 200+</li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="section">
-        <h2><span class="accent-bar"></span>公开项目</h2>
+        <div class="role"><h3>Acme AI · 高级前端工程师</h3><span class="when">2023.06 — 至今</span></div>
         <ul class="bullets">
-          <li><span class="font-semibold">html-anything</span> <span class="text-[#5a564e]">(1.2k ★)</span> — 把任何文档用本地 AI agent 转成漂亮 HTML</li>
-          <li><span class="font-semibold">lite-form</span> <span class="text-[#5a564e]">(450 ★)</span> — 9KB 的 React 表单库, 性能比 react-hook-form 快 1.7x</li>
+          <li id="w1">设计并主导内部 AI 编辑器产品从 0 到 1，6 个月内 DAU 达到 12k，内部 NPS 68<sup class="cite"><a href="#e1">[1]</a><a href="#e2">[2]</a></sup>
+            <span class="evidence-inline">证据：AI 编辑器后台 DAU 日报 6 月均值；内部满意度问卷 n=214 / 2024.03</span></li>
+          <li id="w2">把团队 React 16 全量升级到 React 19，0 线上回归，编译速度提升 <span class="hl">3.2 倍</span><sup class="cite"><a href="#e4">[4]</a></sup>
+            <span class="evidence-inline">证据：CI 构建耗时中位数对比；线上工单回归统计 / 2024.02</span></li>
+          <li id="w3">抽象组件库，在 7 个业务线被采用，NPM 月下载 80k+<sup class="cite"><a href="#e3">[3]</a></sup>
+            <span class="evidence-inline">证据：内部组件库接入登记表；npm registry 下载统计 / 2024.06</span></li>
+        </ul>
+
+        <div class="role" style="margin-top:12px"><h3>字节跳动 · 前端工程师</h3><span class="when">2020.07 — 2023.05</span></div>
+        <ul class="bullets">
+          <li id="w4">主导抖音 PC 后台从 webpack → vite 的迁移，冷启动从 18s 降到 2.4s<sup class="cite"><a href="#e5">[5]</a></sup>
+            <span class="evidence-inline">证据：构建平台周报 / 2021.03</span></li>
+          <li id="w5">设计低代码表单引擎，服务 30+ 后台业务，累计节省人天 800+<sup class="cite"><a href="#e5">[5]</a></sup>
+            <span class="evidence-inline">证据：低代码平台节省人天台账 / 2021.03</span></li>
+          <li id="w6">带 4 人小队，推动 TypeScript 强类型覆盖率 <span class="hl">53% → 92%</span><sup class="cite"><a href="#e6">[6]</a></sup>
+            <span class="evidence-inline">证据：静态扫描月度快照 / 2022.12</span></li>
+        </ul>
+
+        <div class="role" style="margin-top:12px"><h3>美团 · 实习前端</h3><span class="when">2019.06 — 2019.09</span></div>
+        <ul class="bullets">
+          <li id="w7">完成外卖商家端两个核心页面的 Vue 2 → Vue 3 迁移<sup class="cite"><a href="#e7">[7]</a></sup>
+            <span class="evidence-inline">证据：商家端迭代记录 / 2019.09</span></li>
+          <li id="w8">内部分享《组件设计的 5 个气味》，被收藏 200+<sup class="cite"><a href="#e7">[7]</a></sup>
+            <span class="evidence-inline">证据：内部分享平台收藏数 / 2019.09</span></li>
         </ul>
       </section>
-    </div>
 
-    <div class="col-span-4">
-      <section class="section mb-6">
-        <h2><span class="accent-bar"></span>教育</h2>
-        <div class="text-[13.5px] font-semibold mb-1">复旦大学</div>
-        <div class="text-[12px] text-[#5a564e]">计算机科学 · 学士</div>
-        <div class="text-[11.5px] text-[#5a564e] mt-1">2016 - 2020 · GPA 3.85 / 4.00</div>
-      </section>
-
-      <section class="section mb-6">
-        <h2><span class="accent-bar"></span>核心技能</h2>
-        <div class="flex flex-wrap gap-1.5">
-          <span class="px-2 py-0.5 rounded text-[11px]" style="background:#eef2f8; color:#1f4d8f">TypeScript</span><span class="px-2 py-0.5 rounded text-[11px]" style="background:#eef2f8; color:#1f4d8f">React</span><span class="px-2 py-0.5 rounded text-[11px]" style="background:#eef2f8; color:#1f4d8f">Next.js</span><span class="px-2 py-0.5 rounded text-[11px]" style="background:#eef2f8; color:#1f4d8f">Tailwind</span><span class="px-2 py-0.5 rounded text-[11px]" style="background:#eef2f8; color:#1f4d8f">Node.js</span><span class="px-2 py-0.5 rounded text-[11px]" style="background:#eef2f8; color:#1f4d8f">Vite</span><span class="px-2 py-0.5 rounded text-[11px]" style="background:#eef2f8; color:#1f4d8f">设计系统</span><span class="px-2 py-0.5 rounded text-[11px]" style="background:#eef2f8; color:#1f4d8f">性能优化</span><span class="px-2 py-0.5 rounded text-[11px]" style="background:#eef2f8; color:#1f4d8f">团队协作</span>
+      <section class="block">
+        <p class="sec-label">技术影响 / Impact</p>
+        <div class="impact">
+          <div><span class="pair">18s <em>→</em> 2.4s</span><small>冷启动 · 构建平台周报</small></div>
+          <div><span class="pair">53% <em>→</em> 92%</span><small>TS 覆盖率 · 静态扫描</small></div>
+          <div><span class="pair">1x <em>→</em> 3.2x</span><small>编译速度 · CI 中位数</small></div>
         </div>
       </section>
 
-      <section class="section mb-6">
-        <h2><span class="accent-bar"></span>语言</h2>
-        <ul class="text-[12px] text-[#262421] space-y-1.5">
-          <li class="flex justify-between"><span>中文</span><span class="text-[#5a564e]">母语</span></li>
-          <li class="flex justify-between"><span>英语</span><span class="text-[#5a564e]">CET-6 615</span></li>
-          <li class="flex justify-between"><span>日语</span><span class="text-[#5a564e]">N3</span></li>
-        </ul>
-      </section>
-
-      <section class="section">
-        <h2><span class="accent-bar"></span>兴趣</h2>
-        <p class="text-[12px] text-[#262421] leading-[1.7]">长跑 (上海半马 1:42) · 摄影 · 街角咖啡馆侦探</p>
+      <section class="block">
+        <p class="sec-label">工具链 / 公开项目 / 教育 / 语言</p>
+        <table class="kv">
+          <tbody>
+            <tr><th>工具链</th><td>TypeScript / React / Next.js / Tailwind / Node.js · 设计系统 / 性能优化 / Lighthouse</td></tr>
+            <tr><th>公开项目</th><td>html-anything (1.2k ★) 文档转 HTML · lite-form (450 ★) 9KB React 表单库</td></tr>
+            <tr><th>教育</th><td>复旦大学 · 计算机科学 · 学士 · 2016—2020 · GPA 3.85 / 4.00</td></tr>
+            <tr><th>语言</th><td>中文母语 · 英语流利 (CET-6 615) · 日语 N3 · 长跑 / 摄影</td></tr>
+          </tbody>
+        </table>
       </section>
     </div>
+
+    <!-- L0 边注 4：证据区 -->
+    <aside class="margin-notes" aria-label="举证索引">
+      <p class="sec-label">举证索引 / Evidence</p>
+      <ol class="evidence-list" data-demo>
+        <li id="e1"><a class="idx" href="#w1" title="跳回主栏对应条目">[1]</a><span class="src">AI 编辑器后台 DAU 日报</span><span class="meta">口径：6 月均值 · n=214 问卷 / 2024.03</span></li>
+        <li id="e2"><a class="idx" href="#w1" title="跳回主栏对应条目">[2]</a><span class="src">公司年报 · 产品月活</span><span class="meta">口径：50M+ MAU / 2022 年度</span></li>
+        <li id="e3"><a class="idx" href="#w3" title="跳回主栏对应条目">[3]</a><span class="src">组件库接入登记表 + npm registry</span><span class="meta">口径：7 条业务线 · 80k+/月 / 2024.06</span></li>
+        <li id="e4"><a class="idx" href="#w2" title="跳回主栏对应条目">[4]</a><span class="src">CI 构建耗时中位数 + 回归工单</span><span class="meta">口径：1x → 3.2x · 0 回归 / 2024.02</span></li>
+        <li id="e5"><a class="idx" href="#w4" title="跳回主栏对应条目">[5]</a><span class="src">构建平台周报 + 节省人天台账</span><span class="meta">口径：18s → 2.4s · 800+ 人天 / 2021.03</span></li>
+        <li id="e6"><a class="idx" href="#w6" title="跳回主栏对应条目">[6]</a><span class="src">静态扫描月度快照</span><span class="meta">口径：53% → 92% / 2022.12</span></li>
+        <li id="e7"><a class="idx" href="#w7" title="跳回主栏对应条目">[7]</a><span class="src">商家端迭代记录 + 内部分享平台</span><span class="meta">口径：Vue 3 迁移 · 收藏 200+ / 2019.09</span></li>
+      </ol>
+      <p class="evidence-note">※ 出处为演示用示意。真实投递时须由用户提供；写不出出处的 [n] 应删除，不得伪造。</p>
+    </aside>
   </div>
-</div>
+
+  <footer class="dossier-foot" data-demo><span>HR-2026-0417 / 卷宗 03</span><span>03 / 30</span></footer>
+
+  <!-- L2 评审栏：真实简历里不该出现，故归痕迹层 -->
+  <section class="trace review-bar" aria-hidden="true" data-demo>
+    <div>
+      <p class="rv-title">初审戳记 / SCREENING</p>
+      <div class="stamps">
+        <i>简历初审<small>04.15</small></i><i>技术初审<small>04.16</small></i><i>岗位匹配<small>04.17</small></i>
+      </div>
+    </div>
+    <div>
+      <p class="rv-title">面试轮次签名 / SIGN-OFF</p>
+      <div class="sign-row">
+        <div><span>ROUND 01</span><b class="sig">张工 04.15</b></div>
+        <div><span>ROUND 02</span><b class="sig">陈工 04.16</b></div>
+        <div class="empty"><span>ROUND 03</span><b class="sig">待填 · 决定尚未做出</b></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  document.documentElement.classList.add('js');
+  (function () {
+    var params = new URLSearchParams(location.search);
+    ['trace', 'ats'].forEach(function (k) {
+      var v = params.get(k);
+      if (v === 'on' || v === 'off') document.body.dataset[k === 'ats' ? 'ats' : 'sceneTrace'] = v;
+    });
+    var traceBtn = document.getElementById('traceToggle');
+    var atsBtn = document.getElementById('atsToggle');
+    function sync() {
+      var t = document.body.dataset.sceneTrace === 'on';
+      var a = document.body.dataset.ats === 'on';
+      traceBtn.setAttribute('aria-pressed', String(t));
+      traceBtn.textContent = '阅批痕迹 · ' + (t ? '开' : '关');
+      traceBtn.disabled = a;
+      traceBtn.style.opacity = a ? '.45' : '1';
+      atsBtn.setAttribute('aria-pressed', String(a));
+      atsBtn.textContent = 'ATS / 打印态 · ' + (a ? '开' : '关');
+    }
+    traceBtn.addEventListener('click', function () {
+      document.body.dataset.sceneTrace = document.body.dataset.sceneTrace === 'on' ? 'off' : 'on';
+      sync();
+    });
+    atsBtn.addEventListener('click', function () {
+      document.body.dataset.ats = document.body.dataset.ats === 'on' ? 'off' : 'on';
+      sync();
+    });
+    sync();
+  })();
+</script>
 </body>
 </html>
