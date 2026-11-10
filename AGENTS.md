@@ -1,7 +1,8 @@
 # HTML Design Skills — Agent Guide
 
-This repository is a **skill library for AI coding agents**: 81 prompt
-templates (`skills/<id>/SKILL.md`) that turn any content — markdown, notes,
+This repository is a **skill library for AI coding agents**: prompt
+templates (`skills/<id>/SKILL.md`, full catalog in [INDEX.md](INDEX.md) — do
+not hand-write counts anywhere) that turn any content — markdown, notes,
 CSV, JSON — into beautifully typeset, **self-contained single-file HTML**
 (keynote decks · magazine articles · résumés · posters · Xiaohongshu/tweet
 cards · web prototypes · data reports · Hyperframes video frames).
@@ -86,6 +87,7 @@ skills/<id>/
 src/            ← zero-dependency TS runtime (loader / frontmatter / matcher / assemblePrompt)
 scripts/        ← INDEX.md generator + upstream pull
 INDEX.md        ← generated catalog of all skills (start here to pick one)
+STYLE-MAP.md    ← style signature / scene anchor registry (check before adding)
 ```
 
 Skills inspired by third-party work credit the source via SKILL.md
@@ -107,8 +109,19 @@ your own.
 | `aspect_hint` | recommended | e.g. `16:9 ×10`, `长页面`, `1080×1440` |
 | `featured` / `recommended` | optional | picker ranking (lower = higher) |
 | `tags` | recommended | one-line array `["a", "b"]`; also feeds the matcher |
+| `style_signature` | recommended | the template's own visual territory; check `STYLE-MAP.md` for collisions |
+| `scene_anchor` | optional | time · place · object · human action, for scene-driven templates |
 
 ## Adding / editing a skill
+
+Before you start, check [STYLE-MAP.md](STYLE-MAP.md): the new template's style
+signature and scene anchor must not collide with a registered one. This is a
+precondition, not a review step — deriving a design from "what the last template
+looked like" is the fastest way this library drifts into look-alike skins.
+
+Before you finish, pass the acceptance gate in
+[Design review standard](#design-review-standard-acceptance-gate) below. A skill
+that renders beautifully but cannot explain where its form came from is not done.
 
 1. Create `skills/<your-id>/SKILL.md` with the frontmatter above and a
    Chinese prompt body following the existing skills' structure
@@ -132,6 +145,9 @@ your own.
    `sales-proposal` = 瑞士图纸·冷白直角等宽·硬切动效;
    `doc-release-notes` = 深色终端·等宽磷光·日志流动效. Derive the style from
    the reader (who reads it) — never from "what the last template looked like".
+   Register both the signature and the scene anchor in `STYLE-MAP.md`, and put the
+   five-question scene script plus the three-layer evidence model in `DESIGN.md`
+   (reference: `skills/pricing-page/DESIGN.md`, `skills/resume-modern/DESIGN.md`).
 5. Regenerate the catalog: `pnpm index`.
 
 No code registration anywhere — folders ARE the registry. If your skill is
@@ -139,6 +155,134 @@ inspired by someone else's work, credit them via the
 `example_source_url` / `example_source_label` frontmatter fields and an
 "Inspired by" note in the body (see `skills/deck-guizang-editorial/` for
 the pattern).
+
+## Design review standard (acceptance gate)
+
+> 新增 / 重写模板的**准入门槛**，不是单次生成 HTML 的指令。
+> 来自 `pricing-page` × `resume-modern` 两个标杆的三轮返工：精致但没有概念的
+> 成品，比粗糙却有现场感的草稿更难通过。适用边界见
+> [STYLE-MAP.md](STYLE-MAP.md) 的「验收口径的适用边界」。
+
+Applies to every new or rewritten skill. The gate asks **where the design came
+from**, not how polished it looks. A design that cannot explain itself fails
+here even if every pixel is aligned.
+
+### 先问读者任务，再判适用口径（Task first）
+
+本库在册的风格签名样本目前**全部属于记录族 / Documentary**（概念内核：一份被
+使用过的实物载体，痕迹是证据）。**门槛的第 3 / 4 条只对这一类模板生效**：它们
+要求痕迹层、空白签名位、裁切标尺、彩色 ≤5%，预设了「一张被填写 / 签阅的纸」。
+
+若新模板不做实物载体（纯数字平面、数据页、空间导视、图案构成等），动手前须在
+`DESIGN.md` ① 声明，并自行给出可检验的替代判据，同时在 `STYLE-MAP.md` 登记；
+**不得直接套用第 3 / 4 条，也不得因为「查重表上没有同族样本」就认定方向成立**。
+用记录族的条款去验收非记录族，会把库锁死在单一视觉语言里——这正是连续两轮
+都产出票据载体的根因。
+
+所有方向共同遵守第 1、2、5 条与「方向没对齐就回到剧本」，以及 Acceptance
+checklist 里的零信息丢失、打印 / 窄屏 / 无 JS、reduced-motion、示意数据可清除。
+
+### 1. Script before canvas (先写剧本，再开画布)
+
+Write the five-question script first: **who / when / where / what just happened /
+what decision follows**. It belongs in `DESIGN.md` ① and in a comment inside
+`example.html`. Concrete values, not archetypes — "2026.10.08 08:40, 采购公告栏,
+第 04 版刚钉上" is a script; "a pricing page for buyers" is not.
+- **Check:** `DESIGN.md` ① has a specific time, a named human action and a next
+  decision, and those values actually appear in the HTML.
+- **Fail:** the design starts from a mood board, a color, or another template.
+
+### 2. Concept derives form, not the reverse (概念内核推导形式)
+
+Declare a **style signature (风格签名)** as the document's *identity*, not a
+palette + font list. Grid, type scale, spot color, negative space and ornament
+must all be derivable from that identity. Every visual decision gets a row in
+`DESIGN.md` ④ mapping it back to a principle.
+- **Check:** pick three elements at random; each must answer "which clause of the
+  identity requires this?".
+- **Fail:** an element exists only because it looked good. Delete it.
+
+### 3. Human traces are information hierarchy, not stickers (痕迹即信息层级)
+
+Handwriting, highlighter, stamps, signatures and cup rings are *evidence of a
+human action in the script*; each carries one piece of narrative. They live in a
+**trace layer (L2)** that is off by default (`data-scene-trace`) and can be
+stripped with one toggle. Environment (L1) stays outside the content container;
+content (L0) is never stripped.
+- **Hard check:** remove L1 + L2 entirely — L0 must still be a complete,
+  professional, machine-readable document.
+- **Fail:** the scene only works while the decoration is on. That is a skin, not
+  a design; redo it.
+
+### 4. Negative space has a job, ornament has a provenance (留白有身份 / 装饰有出处)
+
+Blank area is an **action that has not happened yet** — an empty signature line,
+a half-torn stub, a spare thumbtack — never "nothing decided here yet". Ornament
+must name the production step it came from (裁切标尺 → 印刷, 装订孔 → 归档,
+色标条 → 校色), stay at ≤12% contrast, be pinned to page edges / corners /
+column rules, and reduce to outlines in monochrome print.
+- **Fail:** a decoration that cannot name its step. Delete it, however faint.
+
+Colour obeys the same provenance rule: put it only on information that **already**
+carries meaning (price direction, a settled status, a deadline), keep the paper's
+coloured area within the quota in `STYLE-MAP.md` (≤5%, solids ≤2%), and never let a
+semantic colour become a title / card / button / background — that promotes an
+encoding into a signature colour and defeats the de-duplication step. Adding a
+colour "because the page looks plain" is the fastest way to grow a theme skin.
+- **Fail:** an accent hue with no data meaning, or a second accent introduced only
+  to make the layout livelier.
+
+### 5. Delivery states outrank demo states (交付态优先)
+
+A showcase `example.html` may turn traces on to explain the intent, but the real
+default is off. ATS, print and `≤768px` are **first-class states**, not post-hoc
+patches. When a layout collapses (margin notes hidden, columns merged), the
+information must reappear as plain text inline — **zero information loss is a
+hard metric**, above any visual tradeoff. Honor `prefers-reduced-motion` and keep
+the page fully readable with JS disabled.
+
+### Two rules that are easy to get wrong
+
+- **Density has a ceiling (克制比添加更难).** Once the script's evidence is
+  complete, stop adding. Extra traces turn a *scene* into *clutter*; prefer
+  subtraction — narrow a circle that crosses a rule, delete ruler numerals that
+  read as noise, move a pen off a margin note. No trace may cover a single line
+  of body text. See the density cap in `STYLE-MAP.md`.
+- **If the direction is rejected, do not add polish (方向没对齐就回到剧本).**
+  Feedback like "平庸 / 一般 / 不够身临其境" almost never asks for more
+  refinement — it asks for a stronger *narrative*. Stop redrawing, go back to
+  step 1, and offer two or three concrete scene scripts for the user to choose
+  from. Concept misalignment is the most expensive bug here: the better the
+  execution, the costlier the rework.
+
+### 跨族通用教训（2026-11-09 三轮返工）
+
+以下三条来自三轮返工，适用于任何新增模板，**不是某一族的验收门禁**：
+
+- **理论依据分「形式渊源 / 图形感知」两类写**。只写 Müller-Brockmann、包豪斯、
+  生成艺术谱系，产出的是自洽的美学说明，不是编码论证。
+- **形状与含义是约定关系（Bertin 的「键」）**：不可假定读者凭直觉反解，
+  也不可因「图例属另一族」而省略解码。
+- **把冲突写进文档而视觉一行不改，等于把缺陷合法化**：承认缺陷 ≠ 修好设计。
+
+> 2026-11-09 期间试做过四个新增方向，均因方向偏差或「数据不明显、图形对读数几乎是
+> 副作用」被否；四个模板与专用判据已一并删除。当前在册的 `card-market-brief` 与
+> `analog-console` 是通过验收的独立样本，与本批被否方向无关。未来若重启，
+> 须重新登记风格签名并重建该方向的验收判据。
+
+### Acceptance checklist
+
+- [ ] **先回答读者任务**：读者来这里拿什么、读完做什么决定；据此判断第 3 / 4 条是否适用
+- [ ] Five-question script in `DESIGN.md` ① and in `example.html` comments
+- [ ] Style signature + scene anchor registered in `STYLE-MAP.md`, no collision
+- [ ] Every decision in `DESIGN.md` ④ traces to a principle; no orphan element
+- [ ] L1 + L2 stripped → L0 still complete, professional, machine-readable
+- [ ] **读者任务优先于查重**：先定读者任务，再谈色域与族谱；连续三轮偏差都源于「找空位」优先于「完成阅读任务」
+- [ ] 记录族：each blank area is a pending action; each ornament names its production step
+- [ ] 记录族：coloured area ≤5% / solids ≤2%; no semantic colour promoted to a signature; colour retires in print / plain state
+- [ ] ATS / print / `≤768px` verified, zero information loss, no trace residue
+- [ ] No trace covers body text; density within the cap in `STYLE-MAP.md`（记录族）
+- [ ] Demo-only names, dates and evidence sources marked and removable
 
 ## Optional: programmatic use
 

@@ -1,6 +1,6 @@
 # HTML Design Skills
 
-**81 个开箱即用的 HTML 设计技能库** — 抽取自 [html-anything](https://github.com/nexu-io/html-anything) 的模板/技能系统核心，做成**独立、零依赖、任何 AI agent 可直接使用**的仓库。
+**开箱即用的 HTML 设计技能库** — 抽取自 [html-anything](https://github.com/nexu-io/html-anything) 的模板/技能系统核心，做成**独立、零依赖、任何 AI agent 可直接使用**的仓库。模板数量与完整清单以 [INDEX.md](INDEX.md) 为准，文档各处勿手写计数。
 
 > Markdown 是草稿，HTML 才是人类阅读的格式。每个技能是一个 `SKILL.md` 提示词模板（版式池 + 配色 + 字体 + 组件库 + 硬性约束），驱动 coding agent 把任意内容（Markdown / CSV / JSON / 笔记）渲染成**自包含单文件 HTML**：主题演讲 · 杂志文章 · 简历 · 海报 · 小红书卡 · 推文卡 · Web 原型 · 数据报告 · Hyperframes 视频帧。
 
@@ -67,10 +67,10 @@ const pick   = await matchTemplate(userText, skills); // 离线匹配；传 { as
 
 ```bash
 pnpm typecheck     # 严格模式 tsc --noEmit
-pnpm test          # 22 个用例：frontmatter / loader（跑真实技能数据）/ matcher / assemblePrompt
+pnpm test          # 用例：frontmatter / shared / install / loader（跑真实技能数据）/ matcher / assemblePrompt
 pnpm build         # 产物 dist/ + bin
 pnpm index && git diff --exit-code INDEX.md   # 目录漂移检测：改了技能忘跑 index 会拦下
-pnpm pull          # 上游同步幂等性：无变更时应报告 "81 unchanged" 且 git 干净
+pnpm pull          # 上游同步幂等性：无变更时应报告 unchanged 且 git 干净
 ```
 
 端到端验证：`assemble <id> <file>` 生成的 prompt 丢给任意真 agent，检查产出 HTML——`<!DOCTYPE html>` 开头 / 无 markdown 围栏 / Tailwind CDN / 页数覆盖全部内容段 / 使用真实数据 / 与 `example.html` 风格对照。

@@ -1,6 +1,6 @@
 ---
 name: html-design-skills
-description: 把任意内容（Markdown / 笔记 / CSV / JSON）渲染成自包含单文件 HTML 的 81 模板技能库 + CLI。当用户要把内容做成主题演讲/PPT、杂志长文、简历、海报、小红书卡、推文卡、Web 原型、数据报告、Hyperframes 视频帧，或点名某种排版风格（瑞士风、小红书、贵赞墨水等）时使用。通过 html-design-skills CLI 自动匹配模板并组装最终 prompt，agent 按 prompt 输出完整 HTML。
+description: 把任意内容（Markdown / 笔记 / CSV / JSON）渲染成自包含单文件 HTML 的模板技能库 + CLI（模板清单见 INDEX.md）。当用户要把内容做成主题演讲/PPT、杂志长文、简历、海报、小红书卡、推文卡、Web 原型、数据报告、Hyperframes 视频帧，或点名某种排版风格（瑞士风、小红书、贵赞墨水等）时使用。通过 html-design-skills CLI 自动匹配模板并组装最终 prompt，agent 按 prompt 输出完整 HTML。
 metadata:
   npm: html-design-skills
   keywords: [html, slides, deck, poster, xiaohongshu, resume, 排版, 单文件, agent]
@@ -8,7 +8,7 @@ metadata:
 
 # HTML Design Skills
 
-81 个开箱即用的排版模板。CLI 负责「选模板 + 组装 prompt」，你负责「执行 prompt 输出 HTML」。无需安装、无需 API key——`npx` 直接跑。
+开箱即用的排版模板库。CLI 负责「选模板 + 组装 prompt」，你负责「执行 prompt 输出 HTML」。无需安装、无需 API key——`npx` 直接跑。模板清单见仓库 `INDEX.md`（勿在文档手写计数）。
 
 ## 何时使用
 
@@ -30,7 +30,7 @@ metadata:
 ## 前置准备
 
 ```bash
-npx html-design-skills list   # 能列出 81 个技能即就绪，无需安装
+npx html-design-skills list   # 能列出技能清单即就绪，无需安装
 ```
 
 也可全局安装（`npm i -g html-design-skills`）后直接用 `html-design-skills` 命令；所有命令支持 `--dir <path>` 指向自定义技能包。
