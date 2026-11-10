@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-skin="metal">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NODE-07 · MK IV 运维值守控制柜</title>
+<!--
+  ══════════════════════════════════════════════════════════════════
+  analog-console · 视觉参考 v2 — 按国际大赛标准重设计
+
+  五问剧本:
+  谁   —— 值班工程师老周(工号 OP-207), 机房值守, 与这套系统相处 6-8 小时
+  何时 —— 2026.11.09(周一) 09:10, 甲班交接到岗后 40 分钟
+  何地 —— 机房旁运维工位的控制柜前, 主显示器常亮
+  刚发生 —— 例行巡检到机柜 A-02, 逐块面板核对指示灯,
+            发现「自动同步」拨杆还停在昨夜变更后的位置
+  接下来的决定 —— 把过期拨杆拨回, 在巡检单写下「本周配置保持不变」
+
+  概念内核: 中后台不是网页, 是一面被值守的模拟控制柜。
+  概念必须占领四个层面, 缺一即退回「换皮 dashboard」:
+  语义层(组件转译) · 材质层(阳极铝颗粒/玻璃表盘/一字螺丝)
+  构图层(主从仪表/机柜身份条/面板编号) · 时间层(上电自检 POST 仪式)
+
+  标志性瞬间 = POWER-ON SELF TEST: 进页即一次真实仪表上电 —
+  面板逐块通电 → 指针满摆自检后回弹落位(真实模拟仪表行为)
+  → 安灯逐个点亮 → SELF-TEST PASS 铭牌一闪 → 时钟开始走秒。
+  约 2s, 仅首次; prefers-reduced-motion 直达终态。
+
+  非记录族判据: 页脚 FLAT 开关剥离全部装饰后 L0 零信息丢失(实测)。
+  示意数据均标 data-demo。量程警告带/安灯色仅状态语义 ≤5%。
+  ══════════════════════════════════════════════════════════════════
+-->
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cabinet:#1d2124; --panel:#33383d; --panel-hi:#454b50; --panel-lo:#2b2f33;
+    --edge-hi:rgba(255,255,255,.09); --edge-lo:rgba(0,0,0,.5);
+    --ink:#e8e6e1; --ink-dim:#969ca2; --plate:#f2efe9; --plate-ink:#2e3235;
+    --ok:#2f9e6e; --warn:#d97706; --fault:#c6473e; --line:#282c30;
+  }
+  html{background:var(--cabinet)}
+  body{font-family:'Noto Sans SC',sans-serif;color:var(--ink);min-height:100vh;
+    background:radial-gradient(1400px 700px at 72% -12%, rgba(255,255,255,.035), transparent 62%), var(--cabinet)}
+  .en{font-family:'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase}
+  .mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+
+  /* ── 材质: 阳极氧化铝颗粒 = feTurbulence 全局滤层(打印/flat 退场) ── */
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.05;mix-blend-mode:overlay}
+  .panel{position:relative;border-radius:5px;
+    background:linear-gradient(168deg,#474d52 0%,#3a4045 34%,#31363b 66%,#3b4146 100%);
+    border:1px solid var(--edge-lo);
+    box-shadow:inset 0 1px 0 var(--edge-hi), inset 1px 0 0 rgba(255,255,255,.04),
+      inset -1px -1px 0 rgba(0,0,0,.4), 0 3px 10px rgba(0,0,0,.4)}
+  /* 一字螺丝 —— 出处: 面板固定工艺(一字槽) */
+  .panel::after{content:'';position:absolute;inset:7px;pointer-events:none;background:
+      linear-gradient(0deg,transparent 44%,rgba(0,0,0,.55) 44% 56%,transparent 56%) 0 0/10px 10px no-repeat,
+      radial-gradient(circle at 34% 30%,#c2c7cc,#8a8f94 44%,#565b60 72%,#33383d 100%) 0 0/10px 10px no-repeat,
+      linear-gradient(0deg,transparent 44%,rgba(0,0,0,.55) 44% 56%,transparent 56%) 100% 0/10px 10px no-repeat,
+      radial-gradient(circle at 34% 30%,#c2c7cc,#8a8f94 44%,#565b60 72%,#33383d 100%) 100% 0/10px 10px no-repeat,
+      linear-gradient(0deg,transparent 44%,rgba(0,0,0,.55) 44% 56%,transparent 56%) 0 100%/10px 10px no-repeat,
+      radial-gradient(circle at 34% 30%,#c2c7cc,#8a8f94 44%,#565b60 72%,#33383d 100%) 0 100%/10px 10px no-repeat,
+      linear-gradient(0deg,transparent 44%,rgba(0,0,0,.55) 44% 56%,transparent 56%) 100% 100%/10px 10px no-repeat,
+      radial-gradient(circle at 34% 30%,#c2c7cc,#8a8f94 44%,#565b60 72%,#33383d 100%) 100% 100%/10px 10px no-repeat}
+  .ptag{position:absolute;right:24px;bottom:6px;font-size:9px;letter-spacing:.18em;color:rgba(232,230,225,.28)}
+
+  /* ── 铭牌: 蚀刻填漆 ── */
+  .plate{background:linear-gradient(180deg,#f6f3ed,#eeeae2);color:var(--plate-ink);border-radius:3px;
+    box-shadow:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.16), 0 1px 3px rgba(0,0,0,.45)}
+  .etched{text-shadow:0 1px 0 rgba(255,255,255,.8)}
+
+  /* ── 上电自检 POST(标志性瞬间): 静态样式=终态, keyframes 只提供过程 ── */
+  .panel{animation:panel-on .34s ease-out both}
+  .p1{animation-delay:.08s}.p2{animation-delay:.22s}.p3{animation-delay:.34s}
+  .p4{animation-delay:.46s}.p5{animation-delay:.58s}.p6{animation-delay:.7s}
+  @keyframes panel-on{from{opacity:0;transform:translateY(5px) scale(.996)}}
+  .needle{transform-box:view-box;transform-origin:var(--ox) var(--oy);
+    transform:rotate(var(--a));transition:transform .7s cubic-bezier(.34,1.4,.64,1);
+    animation:needle-boot 1.25s cubic-bezier(.3,.7,.4,1) both .5s}
+  @keyframes needle-boot{
+    0%{transform:rotate(-88deg)}34%{transform:rotate(92deg)}
+    62%{transform:rotate(calc(var(--a) - 26deg))}82%{transform:rotate(calc(var(--a) + 9deg))}
+    100%{transform:rotate(var(--a))}}
+  .lamp{width:10px;height:10px;border-radius:50%;flex:none;
+    box-shadow:inset 0 -2px 3px rgba(0,0,0,.5), inset 0 1px 1px rgba(255,255,255,.4), 0 0 0 1px rgba(0,0,0,.45)}
+  .lamp.ok{background:var(--ok);animation:lamp-on .4s both 1.15s}
+  .lamp.warn{background:var(--warn);animation:lamp-boot 1.15s both,breathe 2s 1.15s ease-in-out infinite}
+  .lamp.fault{background:var(--fault);animation:lamp-boot 1.15s both,breathe 2s 1.15s ease-in-out infinite}
+  .lamp.off{background:#3b4045}
+  @keyframes lamp-on{from{opacity:0;box-shadow:none}}
+  @keyframes lamp-boot{0%,18%,36%{opacity:.12}9%,27%,45%,100%{opacity:1}}
+  @keyframes breathe{0%,100%{opacity:1}50%{opacity:.5}}
+  /* SELF-TEST PASS 铭牌: 一闪而过 */
+  .post-badge{position:fixed;top:44%;left:50%;transform:translateX(-50%);z-index:70;
+    animation:post-badge 2.5s steps(1,end) both .25s}
+  @keyframes post-badge{0%{opacity:1}78%{opacity:1}78.1%{opacity:0}100%{opacity:0}}
+
+  /* ── 拨杆 v2: 行程 + 微倾斜(按下有重量) ── */
+  .toggle{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .toggle input{position:absolute;opacity:0;width:0;height:0}
+  .toggle .track{width:38px;height:18px;border-radius:3px;background:#212528;position:relative;flex:none;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.65), inset 0 -1px 0 rgba(255,255,255,.05)}
+  .toggle .lever{position:absolute;top:3px;left:3px;width:16px;height:12px;border-radius:2px;
+    background:linear-gradient(180deg,#a6acb2,#5f656b);transform-origin:50% 100%;
+    transition:transform .09s cubic-bezier(.5,0,.5,1.4);
+    box-shadow:0 1px 2px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.35)}
+  .toggle input:active + .track .lever{transform:translateX(0) rotate(-4deg) scaleY(.92)}
+  .toggle input:checked + .track{background:#223129}
+  .toggle input:checked + .track .lever{transform:translateX(16px);background:linear-gradient(180deg,#7ed3a9,#2f9e6e)}
+  .toggle input:checked:active + .track .lever{transform:translateX(16px) rotate(4deg) scaleY(.92)}
+  .toggle .tag{font-size:10px;color:#5f656b;transition:color .15s}
+  .toggle input:checked ~ .on-tag,.toggle input:not(:checked) ~ .off-tag{color:var(--ink)}
+
+  .btn-lit{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:4px;font-size:12px;
+    background:linear-gradient(180deg,#4c5257,#383e43);color:var(--ink);border:1px solid rgba(0,0,0,.55);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 2px 3px rgba(0,0,0,.4);cursor:pointer;
+    transition:transform .08s, box-shadow .08s}
+  .btn-lit:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 0 1px rgba(0,0,0,.4)}
+  .btn-lit .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 5px var(--ok)}
+  .btn-ghost{background:linear-gradient(180deg,#3d4247,#33383d)}
+
+  .term-row{display:grid;grid-template-columns:92px 86px 1fr 118px 96px 84px;gap:10px;align-items:center;
+    padding:9px 12px;border-bottom:2px solid transparent;
+    border-image:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 6px,transparent 6px 12px) 2}
+  .term-row:hover{background:rgba(255,255,255,.035)}
+
+  /* ── 焦点态: 键盘可达性(硬约束·交付态优先) ── */
+  a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #d97706;outline-offset:2px;border-radius:3px}
+  .toggle input:focus-visible + .track{outline:2px solid #d97706;outline-offset:2px}
+
+  /* ── 扁平化剥离检验(非记录族判据①): 一键去装饰, L0 零丢失 ── */
+  html[data-skin="flat"] .panel{background:var(--panel);box-shadow:none}
+  html[data-skin="flat"] .panel::after,.grain,.post-badge{display:none}
+  html[data-skin="flat"] .term-row{border-image:none;border-bottom:1px solid var(--line)}
+
+  @media (max-width:900px){
+    .layout{flex-direction:column}
+    .sidebar{width:100%!important;flex-direction:row!important;overflow-x:auto;border-radius:0!important}
+    .sidebar .menu{flex-direction:row}
+    .sidebar .menu a{white-space:nowrap}
+  }
+  @media (max-width:768px){
+    .kpi-grid{grid-template-columns:1fr 1fr!important}
+    .split{grid-template-columns:1fr!important}
+    .table-wrap{overflow-x:auto}
+    .term-row{min-width:640px}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    .panel{background:#fff;box-shadow:none;border:1px solid #999;animation:none}
+    .panel::after,.grain,.post-badge{display:none}
+    .lamp{outline:1px solid #666;animation:none}
+    .noprint{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+    .lamp.ok{opacity:1}.lamp.warn,.lamp.fault{opacity:1}
+  }
+</style>
+</head>
+<body>
+<!-- 金属颗粒滤层(材质层): feTurbulence, 打印/flat/reduced-motion 退场 -->
+<svg class="grain" aria-hidden="true"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/></filter><rect width="100%" height="100%" filter="url(#nz)"/></svg>
+
+<!-- POST 徽标: 一闪而过的自检结论 -->
+<div class="post-badge plate px-5 py-2 en text-[15px] font-semibold etched noprint" aria-hidden="true">POST · SELF-TEST PASS</div>
+
+<div class="layout flex min-h-screen">
+
+  <!-- P-00 侧栏: 铭牌标签排 -->
+  <aside class="sidebar panel p1 flex flex-col" style="width:212px;padding:14px 12px;border-radius:0 5px 5px 0">
+    <div class="plate px-3 py-2 mb-4">
+      <div class="flex items-baseline justify-between">
+        <span class="en text-[17px] font-semibold etched leading-none">NODE-07</span>
+        <span class="mono text-[9px] opacity-60">MK IV</span>
+      </div>
+      <div class="en text-[10px] opacity-70 mt-0.5">运维值守控制柜</div>
+    </div>
+    <nav class="menu flex flex-col gap-1 flex-1">
+      <a href="#" class="en text-[12px] px-3 py-2 rounded flex items-center gap-2" style="background:linear-gradient(180deg,#4c5257,#3d4348);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)">
+        <span class="lamp ok"></span>总控台<span class="mono text-[10px] opacity-60 ml-auto">MASTER</span></a>
+      <a href="#" class="en text-[12px] px-3 py-2 rounded flex items-center gap-2" style="color:var(--ink-dim)">
+        <span class="lamp warn"></span>告警处置<span class="mono text-[10px] ml-auto">07</span></a>
+      <a href="#" class="text-[12px] pl-8 pr-3 py-1.5 rounded" style="color:var(--ink);background:rgba(255,255,255,.05)">值守台</a>
+      <a href="#" class="text-[12px] pl-8 pr-3 py-1.5" style="color:var(--ink-dim)">告警列表</a>
+      <a href="#" class="text-[12px] pl-8 pr-3 py-1.5" style="color:var(--ink-dim)">升级队列</a>
+      <a href="#" class="en text-[12px] px-3 py-2 rounded" style="color:var(--ink-dim)">设备台账</a>
+      <a href="#" class="en text-[12px] px-3 py-2 rounded" style="color:var(--ink-dim)">变更审批</a>
+      <a href="#" class="en text-[12px] px-3 py-2 rounded" style="color:var(--ink-dim)">巡检计划</a>
+      <a href="#" class="en text-[12px] px-3 py-2 rounded" style="color:var(--ink-dim)">值守日志</a>
+    </nav>
+    <div class="plate px-3 py-2 mt-4 flex items-center gap-2" data-demo>
+      <div class="w-9 h-9 rounded-full flex-none flex items-center justify-center" style="background:#2b2f33;box-shadow:inset 0 2px 4px rgba(0,0,0,.45)">
+        <span class="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-medium" style="background:var(--plate);color:var(--plate-ink);box-shadow:inset 0 -1px 2px rgba(0,0,0,.15)">周</span>
+      </div>
+      <div class="leading-tight">
+        <div class="text-[12px] font-medium etched">周建明 · 甲班</div>
+        <div class="mono text-[10px] opacity-70">OP-207 · 在岗</div>
+      </div>
+    </div>
+    <span class="ptag en">P-00</span>
+  </aside>
+
+  <main class="flex-1 p-5 flex flex-col gap-4" style="max-width:1232px">
+
+    <!-- 机柜身份条: 型号铭牌 + 序列号 + 认证标位(出处: 设备出厂铭牌) -->
+    <header class="flex items-center gap-4 flex-wrap">
+      <div class="plate px-3 py-1.5 flex items-center gap-3" data-demo>
+        <span class="en text-[15px] font-semibold etched leading-none">NODE-07 <span style="opacity:.55">MK IV</span></span>
+        <span class="mono text-[10px] opacity-70">SN 2026-0347</span>
+        <span class="flex gap-1" aria-label="认证标位">
+          <span class="mono text-[8px] px-1 rounded-sm" style="border:1px solid rgba(0,0,0,.35)">CCC</span>
+          <span class="mono text-[8px] px-1 rounded-sm" style="border:1px solid rgba(0,0,0,.35)">CE</span>
+        </span>
+      </div>
+      <div class="en text-[12px] order-last w-full md:order-none md:w-auto" style="color:var(--ink-dim)">A-02 <span style="opacity:.4">/</span> 告警处置 <span style="opacity:.4">/</span> <span style="color:var(--ink)">值守台</span></div>
+      <div class="flex items-center gap-2 ml-auto">
+        <input class="mono text-[12px] px-3 py-1.5 rounded" placeholder="TUNE · 搜索告警 / 设备编号"
+          style="width:230px;background:#212528;border:1px solid rgba(0,0,0,.55);color:var(--ink);box-shadow:inset 0 2px 4px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.05)">
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded panel" style="box-shadow:inset 0 2px 4px rgba(0,0,0,.35)">
+          <span class="lamp warn"></span><span class="mono text-[11px]">7</span>
+          <span class="lamp off"></span><span class="lamp ok"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ══ 构图层: 主从仪表 — 1 主(P-01) + 3 卫星(P-02) ══ -->
+    <div class="kpi-grid grid grid-cols-4 gap-4">
+      <!-- P-01 主仪表: 系统负载 -->
+      <section class="panel p2 col-span-2 px-5 pt-4 pb-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="plate en px-2.5 py-0.5 text-[12px] etched">P-01 · 系统负载</span>
+            <span class="en text-[10px]" style="color:var(--ink-dim)">MAIN GAUGE</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="plate mono text-[9px] px-1.5 py-0.5 etched" data-demo>CAL 2026.10 ▮</span>
+            <span class="lamp ok"></span>
+          </div>
+        </div>
+        <svg viewBox="0 0 240 140" class="w-full mt-1" role="img" aria-label="系统负载 62.4%,量程 0 到 100,70 以上为警告区">
+          <defs>
+            <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".55" stop-color="#fff" stop-opacity=".02"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <circle cx="120" cy="120" r="98" fill="#212528" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))"/>
+          <path d="M28 120 A 92 92 0 0 1 212 120 L 204 120 A 84 84 0 0 0 36 120 Z" fill="url(#glass)"/>
+          <!-- 量程警告带(出处: 真实仪表红区, 语义色仅状态) -->
+          <path d="M 166.3 53.2 A 90 90 0 0 1 210 120" fill="none" stroke="var(--warn)" stroke-width="3" opacity=".85"/>
+          <!-- 副刻度: dasharray 均匀刻度环 -->
+          <path d="M 36 120 A 84 84 0 0 1 204 120" fill="none" stroke="#6a7076" stroke-width="8" stroke-dasharray="1.2 12.28" opacity=".6"/>
+          <!-- 主刻度 -->
+          <path d="M 32 120 A 88 88 0 0 1 208 120" fill="none" stroke="#9aa0a6" stroke-width="12" stroke-dasharray="2 26.6" opacity=".9"/>
+          <text x="24" y="132" class="mono" font-size="11" fill="var(--ink-dim)">0</text>
+          <text x="63" y="37" class="mono" font-size="11" fill="var(--ink-dim)">25</text>
+          <text x="113" y="18" class="mono" font-size="11" fill="var(--ink-dim)">50</text>
+          <text x="163" y="37" class="mono" font-size="11" fill="var(--ink-dim)">75</text>
+          <text x="207" y="132" class="mono" font-size="11" fill="var(--warn)">100</text>
+          <!-- 菱形指针 + 中心帽 -->
+          <g class="needle" style="--a:35.2deg;--ox:120px;--oy:120px">
+            <polygon points="120,34 124,120 116,120" fill="#e8e6e1"/>
+            <polygon points="120,34 124,120 120,120" fill="#c9cdd1"/>
+          </g>
+          <circle cx="120" cy="120" r="10" fill="#454b50" stroke="rgba(0,0,0,.5)"/>
+          <circle cx="120" cy="120" r="4" fill="#e8e6e1"/>
+        </svg>
+        <div class="flex items-end justify-center gap-2 -mt-1">
+          <span class="mono text-[34px] leading-none font-medium">62.4</span>
+          <span class="mono text-[13px] pb-0.5" style="color:var(--ink-dim)">%</span>
+          <span class="mono text-[12px] pb-1" style="color:var(--ok)">▲3.1</span>
+          <span class="mono text-[10px] pb-1 pl-2" style="color:var(--ink-dim)">24H MAX 78.2 · MIN 31.5</span>
+        </div>
+        <span class="ptag en">P-01</span>
+      </section>
+
+      <!-- P-02 卫星仪表 ×3 -->
+      <div class="col-span-2 grid grid-rows-3 gap-3">
+        <section class="panel p3 px-4 py-2 flex items-center gap-4">
+          <svg viewBox="0 0 100 58" class="w-[92px] flex-none" role="img" aria-label="待处置告警 7 条,量程 0 到 20">
+            <circle cx="50" cy="52" r="42" fill="#212528"/>
+            <path d="M 16 52 A 34 34 0 0 1 84 52" fill="none" stroke="var(--warn)" stroke-width="2.4" opacity=".8" stroke-dasharray="16 90.8" stroke-dashoffset="-90.8"/>
+            <path d="M 20 52 A 30 30 0 0 1 80 52" fill="none" stroke="#8a8f94" stroke-width="7" stroke-dasharray="1.4 8.6" opacity=".75"/>
+            <line class="needle" x1="50" y1="52" x2="50" y2="26" stroke="var(--warn)" stroke-width="2.4" style="--a:-25deg;--ox:50px;--oy:52px"/>
+            <circle cx="50" cy="52" r="3.4" fill="#e8e6e1"/>
+          </svg>
+          <div class="flex-1">
+            <div class="flex items-center gap-2"><span class="en text-[11px]" style="color:var(--ink-dim)">待处置告警</span><span class="lamp warn"></span></div>
+            <div class="flex items-baseline gap-1"><span class="mono text-[22px] leading-tight">07</span><span class="mono text-[11px]" style="color:var(--ink-dim)">条</span><span class="mono text-[11px]" style="color:var(--warn)">▲2</span></div>
+          </div>
+          <span class="ptag en">P-02</span>
+        </section>
+        <section class="panel p4 px-4 py-2 flex items-center gap-4">
+          <svg viewBox="0 0 100 58" class="w-[92px] flex-none" role="img" aria-label="在线设备 128 台,共 132 台">
+            <circle cx="50" cy="52" r="42" fill="#212528"/>
+            <path d="M 20 52 A 30 30 0 0 1 80 52" fill="none" stroke="#8a8f94" stroke-width="7" stroke-dasharray="1.4 8.6" opacity=".75"/>
+            <line class="needle" x1="50" y1="52" x2="50" y2="26" stroke="#e8e6e1" stroke-width="2.4" style="--a:76deg;--ox:50px;--oy:52px"/>
+            <circle cx="50" cy="52" r="3.4" fill="#e8e6e1"/>
+          </svg>
+          <div class="flex-1">
+            <div class="flex items-center gap-2"><span class="en text-[11px]" style="color:var(--ink-dim)">在线设备</span><span class="lamp ok"></span></div>
+            <div class="flex items-baseline gap-1"><span class="mono text-[22px] leading-tight">128</span><span class="mono text-[11px]" style="color:var(--ink-dim)">/132</span><span class="mono text-[11px]" style="color:var(--ink-dim)">96.9%</span></div>
+          </div>
+          <span class="ptag en">P-02</span>
+        </section>
+        <section class="panel p5 px-4 py-2 flex items-center gap-4">
+          <svg viewBox="0 0 100 58" class="w-[92px] flex-none" role="img" aria-label="队列积压 312 条,量程 0 到 500">
+            <circle cx="50" cy="52" r="42" fill="#212528"/>
+            <path d="M 16 52 A 34 34 0 0 1 84 52" fill="none" stroke="var(--warn)" stroke-width="2.4" opacity=".8" stroke-dasharray="16 90.8" stroke-dashoffset="-90.8"/>
+            <path d="M 20 52 A 30 30 0 0 1 80 52" fill="none" stroke="#8a8f94" stroke-width="7" stroke-dasharray="1.4 8.6" opacity=".75"/>
+            <line class="needle" x1="50" y1="52" x2="50" y2="26" stroke="#e8e6e1" stroke-width="2.4" style="--a:19deg;--ox:50px;--oy:52px"/>
+            <circle cx="50" cy="52" r="3.4" fill="#e8e6e1"/>
+          </svg>
+          <div class="flex-1">
+            <div class="flex items-center gap-2"><span class="en text-[11px]" style="color:var(--ink-dim)">队列积压</span><span class="lamp warn"></span></div>
+            <div class="flex items-baseline gap-1"><span class="mono text-[22px] leading-tight">312</span><span class="mono text-[11px]" style="color:var(--ink-dim)">条</span><span class="mono text-[11px]" style="color:var(--ink-dim)">04:12</span></div>
+          </div>
+          <span class="ptag en">P-02</span>
+        </section>
+      </div>
+    </div>
+
+    <!-- P-03 待办端子排 + P-04 拨杆组 -->
+    <div class="split grid grid-cols-3 gap-4">
+      <section class="panel p4 col-span-2 px-4 py-3">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="plate en px-2.5 py-0.5 text-[12px] etched">P-03 · 当班待办</span>
+          <span class="en text-[10px]" style="color:var(--ink-dim)">TERMINAL STRIP</span>
+          <span class="mono text-[11px] ml-auto" style="color:var(--ink-dim)" data-demo>今日 4 项 · 完成 1</span>
+        </div>
+        <div class="term-row mono text-[11px]" style="color:var(--ink-dim);border-image:none">
+          <span>时刻</span><span>状态</span><span>事项</span><span>层位</span><span>负责人</span><span>操作</span>
+        </div>
+        <div class="term-row" data-demo>
+          <span class="mono text-[12px]">09:30</span>
+          <span class="flex items-center gap-1.5"><span class="lamp warn"></span><span class="text-[12px]">待执行</span></span>
+          <span class="text-[13px]">机柜 A-02 传感器自检</span>
+          <span class="mono text-[11px]" style="color:var(--ink-dim)">A-02</span><span class="text-[12px]">老周</span>
+          <button class="btn-lit btn-ghost text-[11px]">执行</button>
+        </div>
+        <div class="term-row" data-demo>
+          <span class="mono text-[12px]">10:00</span>
+          <span class="flex items-center gap-1.5"><span class="lamp warn"></span><span class="text-[12px]">待执行</span></span>
+          <span class="text-[13px]">更换 3 号库备用电源模块</span>
+          <span class="mono text-[11px]" style="color:var(--ink-dim)">B-02</span><span class="text-[12px]">李工</span>
+          <button class="btn-lit btn-ghost text-[11px]">执行</button>
+        </div>
+        <div class="term-row" data-demo>
+          <span class="mono text-[12px]">11:00</span>
+          <span class="flex items-center gap-1.5"><span class="lamp fault"></span><span class="text-[12px]">待审批</span></span>
+          <span class="text-[13px]">自动同步参数变更 <span class="mono text-[11px]" style="color:var(--ink-dim)">#CHG-0417</span></span>
+          <span class="mono text-[11px]" style="color:var(--ink-dim)">A-02</span><span class="text-[12px]">老周</span>
+          <button class="btn-lit text-[11px]"><span class="dot"></span>审批</button>
+        </div>
+        <div class="term-row" style="border-image:none" data-demo>
+          <span class="mono text-[12px]">14:00</span>
+          <span class="flex items-center gap-1.5"><span class="lamp ok"></span><span class="text-[12px]">已完成</span></span>
+          <span class="text-[13px]">例行巡检单抄录</span>
+          <span class="mono text-[11px]" style="color:var(--ink-dim)">全柜</span><span class="text-[12px]">王值</span>
+          <button class="btn-lit btn-ghost text-[11px]">查看</button>
+        </div>
+        <span class="ptag en">P-03</span>
+      </section>
+
+      <!-- P-04 快捷配置: 剧本里的「自动同步」在这块面板 -->
+      <section class="panel p5 px-4 py-3">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="plate en px-2.5 py-0.5 text-[12px] etched">P-04 · 快捷配置</span>
+          <span class="en text-[10px]" style="color:var(--ink-dim)">SWITCH BANK</span>
+        </div>
+        <div class="flex flex-col gap-3.5" data-demo>
+          <label class="toggle justify-between">
+            <span class="text-[13px]">自动同步 <span class="en text-[10px]" style="color:var(--ink-dim)">AUTO-SYNC</span></span>
+            <span class="flex items-center gap-1.5"><span class="tag mono off-tag">OFF</span>
+              <input type="checkbox"><span class="track"><span class="lever"></span></span><span class="tag mono on-tag">ON</span></span>
+          </label>
+          <label class="toggle justify-between">
+            <span class="text-[13px]">夜间静默 <span class="en text-[10px]" style="color:var(--ink-dim)">NIGHT-MUTE</span></span>
+            <span class="flex items-center gap-1.5"><span class="tag mono off-tag">OFF</span>
+              <input type="checkbox"><span class="track"><span class="lever"></span></span><span class="tag mono on-tag">ON</span></span>
+          </label>
+          <label class="toggle justify-between">
+            <span class="text-[13px]">告警短信推送 <span class="en text-[10px]" style="color:var(--ink-dim)">SMS</span></span>
+            <span class="flex items-center gap-1.5"><span class="tag mono off-tag">OFF</span>
+              <input type="checkbox" checked><span class="track"><span class="lever"></span></span><span class="tag mono on-tag">ON</span></span>
+          </label>
+          <label class="toggle justify-between">
+            <span class="text-[13px]">冗余电源 <span class="en text-[10px]" style="color:var(--ink-dim)">PSU</span></span>
+            <span class="flex items-center gap-1.5"><span class="tag mono off-tag">OFF</span>
+              <input type="checkbox" checked><span class="track"><span class="lever"></span></span><span class="tag mono on-tag">ON</span></span>
+          </label>
+        </div>
+        <div class="mt-3.5 pt-3 flex items-center justify-between" style="border-top:1px solid var(--line)">
+          <span class="text-[11px]" style="color:var(--ink-dim)">上次变更 <span class="mono">#CHG-0416</span></span>
+          <button class="btn-lit text-[11px]"><span class="dot"></span>保存配置</button>
+        </div>
+        <span class="ptag en">P-04</span>
+      </section>
+    </div>
+
+    <!-- P-05 告警端子排 -->
+    <section class="panel p5 px-4 py-3">
+      <div class="flex items-center gap-3 mb-2 flex-wrap">
+        <span class="plate en px-2.5 py-0.5 text-[12px] etched">P-05 · 告警端子排</span>
+        <span class="en text-[10px]" style="color:var(--ink-dim)">ALARM STRIP</span>
+        <div class="ml-auto flex items-center gap-2 flex-wrap">
+          <select class="mono text-[11px] px-2 py-1 rounded" style="background:#212528;color:var(--ink);border:1px solid rgba(0,0,0,.55)">
+            <option>级别 · 全部</option><option>级别 · 故障</option><option>级别 · 警告</option><option>级别 · 恢复</option>
+          </select>
+          <input class="mono text-[11px] px-2 py-1 rounded" style="width:104px;background:#212528;color:var(--ink);border:1px solid rgba(0,0,0,.55)" value="今日 00:00 起" aria-label="时段">
+          <label class="toggle"><input type="checkbox" checked><span class="track"><span class="lever"></span></span>
+            <span class="text-[12px]">仅看未关闭</span></label>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 mb-1 px-2 text-[11px]" style="color:var(--ink-dim)">
+        <span class="en text-[10px]">LAMP KEY</span>
+        <span class="flex items-center gap-1.5"><span class="lamp ok"></span>正常 / 已恢复</span>
+        <span class="flex items-center gap-1.5"><span class="lamp warn"></span>警告 / 处置中</span>
+        <span class="flex items-center gap-1.5"><span class="lamp fault"></span>故障 / 已升级</span>
+      </div>
+      <div class="table-wrap">
+        <div class="term-row mono text-[11px]" style="color:var(--ink-dim);border-image:none;min-width:660px">
+          <span>编号</span><span>级别</span><span>描述</span><span>层位 / 设备</span><span>触发时刻</span><span>操作</span>
+        </div>
+        <div class="term-row" style="min-width:660px" data-demo>
+          <span class="mono text-[12px]">ALM-1043</span>
+          <span class="flex items-center gap-1.5"><span class="lamp fault"></span><span class="text-[12px]">故障</span></span>
+          <span class="text-[13px]">UPS 输出电压越限 <span class="mono text-[11px]" style="color:var(--warn)">231V / 阈值 220±5%</span></span>
+          <span class="mono text-[11px]" style="color:var(--ink-dim)">A-02-113 · UPS-03</span>
+          <span class="mono text-[12px]">08:41:17</span>
+          <button class="btn-lit text-[11px]"><span class="dot" style="background:var(--warn);box-shadow:0 0 4px var(--warn)"></span>处置</button>
+        </div>
+        <div class="term-row" style="min-width:660px" data-demo>
+          <span class="mono text-[12px]">ALM-1042</span>
+          <span class="flex items-center gap-1.5"><span class="lamp warn"></span><span class="text-[12px]">警告</span></span>
+          <span class="text-[13px]">冷通道温度上升趋势 <span class="mono text-[11px]" style="color:var(--ink-dim)">+2.3°C/10min</span></span>
+          <span class="mono text-[11px]" style="color:var(--ink-dim)">B-01-006 · CRAC-02</span>
+          <span class="mono text-[12px]">07:58:03</span>
+          <button class="btn-lit btn-ghost text-[11px]">处置</button>
+        </div>
+        <div class="term-row" style="min-width:660px" data-demo>
+          <span class="mono text-[12px]">ALM-1041</span>
+          <span class="flex items-center gap-1.5"><span class="lamp warn"></span><span class="text-[12px]">警告</span></span>
+          <span class="text-[13px]">备用电源切换测试超时 <span class="mono text-[11px]" style="color:var(--ink-dim)">42s / 上限 30s</span></span>
+          <span class="mono text-[11px]" style="color:var(--ink-dim)">A-01-021 · ATS-01</span>
+          <span class="mono text-[12px]">07:22:45</span>
+          <button class="btn-lit btn-ghost text-[11px]">处置</button>
+        </div>
+        <div class="term-row" style="min-width:660px" data-demo>
+          <span class="mono text-[12px]">ALM-1040</span>
+          <span class="flex items-center gap-1.5"><span class="lamp ok"></span><span class="text-[12px]">恢复</span></span>
+          <span class="text-[13px]">传感器自检恢复正常</span>
+          <span class="mono text-[11px]" style="color:var(--ink-dim)">C-03-118 · TH-17</span>
+          <span class="mono text-[12px]">06:47:11</span>
+          <button class="btn-lit btn-ghost text-[11px]">查看</button>
+        </div>
+        <div class="term-row" style="min-width:660px;border-image:none" data-demo>
+          <span class="mono text-[12px]">ALM-1039</span>
+          <span class="flex items-center gap-1.5"><span class="lamp fault"></span><span class="text-[12px]">已升级</span></span>
+          <span class="text-[13px]">烟感探头通讯中断 <span class="mono text-[11px]" style="color:var(--fault)">升级至消防值守</span></span>
+          <span class="mono text-[11px]" style="color:var(--ink-dim)">B-02-032 · SM-09</span>
+          <span class="mono text-[12px]">05:31:09</span>
+          <button class="btn-lit btn-ghost text-[11px]">跟踪</button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between mt-3 pt-2" style="border-top:1px solid var(--line)">
+        <span class="mono text-[11px]" style="color:var(--ink-dim)">共 331 条 · 未关闭 7 条</span>
+        <div class="flex items-center gap-2">
+          <button class="btn-lit btn-ghost mono text-[12px] px-2.5">◂</button>
+          <span class="plate mono text-[12px] px-3 py-0.5 etched">03 / 17</span>
+          <button class="btn-lit btn-ghost mono text-[12px] px-2.5">▸</button>
+        </div>
+      </div>
+      <span class="ptag en">P-05</span>
+    </section>
+
+    <!-- P-06 铭牌读数板 + 处置日志带 -->
+    <div class="split grid grid-cols-5 gap-4">
+      <section class="panel p6 col-span-2 px-4 py-3">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="plate en px-2.5 py-0.5 text-[12px] etched">P-06 · 告警铭牌</span>
+          <span class="mono text-[11px]" style="color:var(--ink-dim)">ALM-1043</span>
+        </div>
+        <div class="plate px-4 py-3 etched" data-demo>
+          <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-[12px]">
+            <span class="opacity-60">级别</span><span class="mono font-medium">故障 FAULT</span>
+            <span class="opacity-60">层位</span><span class="mono font-medium">A-02-113</span>
+            <span class="opacity-60">设备</span><span class="mono font-medium">UPS-03</span>
+            <span class="opacity-60">触发</span><span class="mono font-medium">08:41:17</span>
+            <span class="opacity-60">值守</span><span class="mono font-medium">老周 OP-207</span>
+            <span class="opacity-60">实测</span><span class="mono font-medium">218 V · 观察中</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 mt-3">
+          <span class="lamp warn"></span><span class="text-[12px]">旁路供电观察中, 电压回落至阈值内</span>
+        </div>
+        <span class="ptag en">P-06</span>
+      </section>
+      <section class="panel p6 col-span-3 px-4 py-3">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="plate en px-2.5 py-0.5 text-[12px] etched">P-06 · 处置日志</span>
+          <span class="en text-[10px]" style="color:var(--ink-dim)">RUN LOG BAND</span>
+        </div>
+        <ol data-demo>
+          <li class="flex gap-3 py-2 items-start" style="border-bottom:1px solid var(--line)">
+            <span class="mono text-[12px] flex-none pt-0.5" style="color:var(--ink-dim)">08:41:17</span>
+            <span class="lamp fault mt-1"></span>
+            <span class="text-[13px]">系统 触发故障告警 · UPS-03 输出电压 <span class="mono">231V</span> 越限</span></li>
+          <li class="flex gap-3 py-2 items-start" style="border-bottom:1px solid var(--line)">
+            <span class="mono text-[12px] flex-none pt-0.5" style="color:var(--ink-dim)">08:43:02</span>
+            <span class="lamp off mt-1"></span>
+            <span class="text-[13px]">老周 确认受理, 开始排查</span></li>
+          <li class="flex gap-3 py-2 items-start" style="border-bottom:1px solid var(--line)">
+            <span class="mono text-[12px] flex-none pt-0.5" style="color:var(--ink-dim)">08:47:33</span>
+            <span class="lamp off mt-1"></span>
+            <span class="text-[13px]">老周 切换旁路供电</span></li>
+          <li class="flex gap-3 py-2 items-start">
+            <span class="mono text-[12px] flex-none pt-0.5" style="color:var(--ink-dim)">09:02:50</span>
+            <span class="lamp warn mt-1"></span>
+            <span class="text-[13px]">系统 电压回落 <span class="mono">218V</span>, 进入观察 · <span style="color:var(--warn)">观察中</span></span></li>
+        </ol>
+        <span class="ptag en">P-06</span>
+      </section>
+    </div>
+
+    <!-- 型号线 + 剥离检验 -->
+    <footer class="flex items-center gap-4 pb-2 flex-wrap noprint">
+      <label class="toggle">
+        <input type="checkbox" onchange="document.documentElement.dataset.skin = this.checked ? 'flat' : 'metal'">
+        <span class="track"><span class="lever"></span></span>
+        <span class="en text-[11px]">FLAT · 剥离检验</span>
+      </label>
+      <span class="text-[11px]" style="color:var(--ink-dim)">剥离后本页仍为完整可用界面 · 示意数据标 <span class="mono">data-demo</span> 可清除</span>
+      <span class="ml-auto en text-[10px]" style="color:rgba(232,230,225,.3)" data-demo>NODE-07 · MK IV · 220V~ 50Hz · MADE FOR DUTY</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // 生命感: 主指针微摆(±0.3°, 每 4s) — 无 JS 或 reduced-motion 时静止, 不影响读数
+  (function(){
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var needle = document.querySelector('.needle');
+    if (!needle) return;
+    setInterval(function(){
+      var drift = (Math.random() - .5) * .6;
+      needle.style.setProperty('--a', (35.2 + drift).toFixed(1) + 'deg');
+    }, 4000);
+  })();
+</script>
+</body>
+</html>

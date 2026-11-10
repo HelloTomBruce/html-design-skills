@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>10.12 · 盘中速记（示意）｜行情晨会速记</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=JetBrains+Mono:wght@400;500;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<!--
+  scene / 场景锚点五问 —— card-market-brief
+  1 谁在读      : 交易台早班研究助理本人（10:30 前回来回填）+ 等结论的基金经理
+  2 什么时候    : 2026.10.12 10:20，开盘后 20 分钟，盘中，10:30 前必须报出去
+  3 物理事实    : 从速记本撕下的横向便签，一小段美纹纸胶带贴在显示器下边框；
+                  宽度刚好不挡报价列；纸面自带时段刻度栏与等宽格线；右上角被屏幕边框压住
+  4 谁动过它    : 只有本人 —— 09:25 写预判 → 10:05 划掉一条 → 10:20 用尺划直线框出兑现那行 → 胶带上写日期
+  5 读完做什么  : 在底部报送栏填「加仓 / 只观察」，10:30 报经理；横线还空着
+
+  三层证据：L0 内容层（永不可剥离）/ L1 环境层（页面外 + 页边，≤12%）/ L2 痕迹层（仅 3 处，可一键剥离）
+  零信息丢失：L2 想表达的「已证伪」「兑现」结论，已经以结构化文字写在 L0 状态列里。
+  痕迹只是同一信息的人手版本；剥掉 L1+L2 后，这张表仍完整、专业、可复制进日报。
+
+  色彩：纸内彩色面积 ≤5% —— 实色仅涨跌数字与截止时限（≈2%），其余为同源淡底与 1px 细边。
+  不引入第三色相、不设风格专色；打印 / 纯数据态一律退色，但标签轮廓与文字完整保留。
+
+  本文件是视觉参考样张：默认 data-scene-trace="on" 以展示完整设计意图，且 data-demo="true"。
+  生成真实产物时 <body data-scene-trace="off" data-demo="false">；
+  打印 / 纯数据态 / ≤768px / 上线一律剥离 L1+L2。
+
+  ⚠️ 以下全部数值、板块、标的、编号、时刻均为版式示意，非真实行情，不构成投资建议。
+  交付真实产品前必须移除：MKT-1012-01、快照 10:20、胶带日期 10.12、两处手写批注。
+  真实数据缺失处写【待补】，不得编造「看起来像真实行情」的数字。
+-->
+<style>
+:root{
+  --paper:#F8F4E9; --ink:#262521; --ink2:#797467; --rule:#DED8C6;
+  /* 数据语义色阶：实色只给涨跌数字与截止时限，淡底/细边只给已有语义的状态标签。
+     三者同源，不引入第三色相、不构成风格专色（推导见 DESIGN.md ③-4）。 */
+  --up:#C0392B; --down:#187A55;
+  --up-soft:#F5E8E3; --down-soft:#E3EFE8;
+  --up-edge:#D9A097; --down-edge:#97C4A9;
+  --up-deep:#9C3628;
+  --desk:#1D2326; --tape:#D6E2CF;
+  --sans:'Noto Sans SC',sans-serif; --mono:'JetBrains Mono',monospace;
+  --hand:'Ma Shan Zheng','Caveat',cursive;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  position:relative; margin:0; color:var(--ink); font:14px/1.7 var(--sans);
+  background-color:var(--desk);
+  /* 第三层是屏幕光在桌面上的冷青反射：环境光物理事实，不是装饰，≤12% 对比度 */
+  background-image:
+    repeating-linear-gradient(92deg,rgba(255,255,255,.018) 0 1px,transparent 1px 7px),
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.05),transparent 62%),
+    radial-gradient(ellipse at 22% 88%,rgba(74,124,132,.13),transparent 58%);
+  -webkit-font-smoothing:antialiased;
+}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+/* ── 工具栏：仅参考样张，零动效 ─────────────────────── */
+.toolbar{
+  position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  gap:14px;flex-wrap:wrap;padding:9px 18px;
+  background:rgba(16,22,25,.94);color:#EFEADD;font-size:12px;letter-spacing:.02em;
+}
+.toolbar .scene-note{opacity:.78;font-family:var(--mono);font-size:11px}
+.toolbar button{
+  font:500 12px var(--sans);cursor:pointer;padding:5px 13px;
+  border:1px solid rgba(239,234,221,.45);border-radius:2px;background:transparent;color:inherit;
+}
+.toolbar button[aria-pressed="true"]{background:#EFEADD;color:#22241F;border-color:#EFEADD}
+button:focus-visible{outline:2px solid #E8DFC4;outline-offset:3px}
+
+/* ── L1 环境层：显示器下边框 + 键盘上沿，只在内容容器外 ─ */
+.scene-env,.deco,.trace{pointer-events:none}
+.bezel{
+  position:relative;height:58px;margin-top:0;
+  /* 冷墨蓝机壳（≤12% 对比度），与暖米黄纸形成冷暖对比，让纸上的红绿更干净 */
+  background:linear-gradient(#303B3F 0%,#242E32 58%,#151B1E 100%);
+  border-bottom:1px solid #101518;box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+}
+.bezel::before{content:"";position:absolute;left:0;right:0;top:12px;height:1px;background:rgba(255,255,255,.06)}
+.bezel-clock{position:absolute;right:5%;bottom:11px;font:500 11px var(--mono);letter-spacing:.08em;color:rgba(239,234,221,.42)}
+.keyboard{
+  position:absolute;left:0;right:0;top:720px;height:240px;
+  border-top:1px solid rgba(255,255,255,.05);
+  background:
+    linear-gradient(rgba(255,255,255,.03),rgba(0,0,0,.10) 72%,transparent),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.024) 0 1px,transparent 1px 54px),
+    repeating-linear-gradient(0deg,transparent 0 24px,rgba(0,0,0,.06) 24px 25px);
+}
+
+/* ── 便签纸（L0 容器） ──────────────────────────────── */
+.note{
+  position:relative;width:min(1000px,calc(100vw - 80px));margin:-7px auto 88px;
+  padding:38px 44px 30px;background:var(--paper);transform:rotate(-.35deg);
+  box-shadow:0 2px 3px rgba(0,0,0,.22),0 26px 48px -16px rgba(0,0,0,.55);
+}
+/* 功能性装饰：出处 = 行情软件时间轴 / 便签本编号。刻度只画线不写数字，避免噪点 */
+.time-ruler{position:absolute;left:14px;top:124px;bottom:76px;width:12px;opacity:.5;
+  border-left:1px solid rgba(36,34,29,.22);
+  background:repeating-linear-gradient(to bottom,rgba(36,34,29,.34) 0 1px,transparent 1px 46px)}
+.page-no{position:absolute;right:14px;bottom:8px;font:400 9px var(--mono);color:var(--ink2);opacity:.65}
+
+/* ── L0 报头 ────────────────────────────────────────── */
+.nh{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;
+  padding:0 0 12px;border-bottom:1px solid var(--ink)}
+.kicker{font:500 11px var(--mono);letter-spacing:.16em;color:var(--ink2)}
+.nh h1{margin:4px 0 0;font:700 28px/1.2 var(--sans);letter-spacing:.02em}
+.nh h1 span{color:var(--ink2);font-weight:400}
+.nh-r{display:grid;grid-template-columns:repeat(3,auto);gap:0 20px;text-align:right;
+  font:400 10px/1.55 var(--mono);color:var(--ink2)}
+.nh-r b{display:block;font-weight:500;font-size:11px;color:var(--ink);white-space:nowrap}
+.nh-r small{display:block;font-size:9px;letter-spacing:.04em}
+
+.lede{margin:14px 0 18px;font-size:14px;line-height:1.65}
+.lede b{font-weight:700;border-bottom:1px solid var(--ink)}
+/* 截止时限：唯一一处实色文字，出自行情终端的待办/告警标注；零新增图形 */
+.lede b.due{color:var(--up-deep);border-bottom-color:var(--up-edge)}
+
+/* ── L0 时段窄表：五列，行高 52px = 4px 基线 ×13 ───── */
+.market{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.row{position:relative;display:grid;grid-template-columns:72px 190px 100px 96px 1fr;
+  align-items:center;min-height:52px;padding:0 10px;border-bottom:1px solid var(--rule)}
+.row:last-child{border-bottom:0}
+.row.head{min-height:34px;border-bottom:1px solid var(--ink);
+  font:500 10px var(--mono);letter-spacing:.1em;color:var(--ink2)}
+.c{padding:0 8px;font-size:13px;min-width:0}
+.t{font:500 12px var(--mono);color:var(--ink2);font-variant-numeric:tabular-nums}
+.name{font-weight:500}
+.num{text-align:right;font:500 15px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--ink2)}
+.st{font:500 10px var(--mono);color:var(--ink2);white-space:nowrap;letter-spacing:.02em}
+.st.hit{color:var(--ink);font-weight:700}
+/* 状态标签：只给两个「已有结论」一层极淡的同源色底，文字仍是墨色。
+   淡底不表示涨跌，只表示这条已定案，避免与同行的涨跌实色抢读。 */
+.st.flag{display:inline-block;padding:1px 6px;border:1px solid transparent;border-radius:2px;
+  color:var(--ink);font-weight:700;line-height:1.5}
+.st.neg{background:var(--up-soft);border-color:var(--up-edge)}
+.st.pos{background:var(--down-soft);border-color:var(--down-edge)}
+.judge{line-height:1.5}
+
+/* ── L0 报送栏：空白横线 = 还没发生的动作 ──────────── */
+.report{display:flex;align-items:baseline;gap:12px;margin-top:20px;padding-top:12px;
+  border-top:1px solid var(--ink)}
+.rl{font:500 13px var(--sans);white-space:nowrap}
+.rline{display:inline-block;width:230px;height:19px;border-bottom:1px solid var(--ink)}
+.rnote{margin-left:auto;font:400 10px var(--mono);color:var(--ink2);white-space:nowrap}
+.nf{display:flex;justify-content:space-between;gap:18px;margin-top:16px;
+  font:400 10px/1.6 var(--mono);color:var(--ink2)}
+
+/* ── L2 痕迹层：仅 3 处，零圈选 / 零荧光笔 / 零印章 ── */
+.trace{display:none}
+body[data-scene-trace="on"] .trace{display:block}
+.tape{
+  position:absolute;top:-22px;left:45%;width:140px;height:36px;z-index:12;
+  /* 淡青绿美纹纸本色（工业胶带常见色），与冷墨机壳呼应；不是涨跌绿 */
+  background:var(--tape);
+  background-image:
+    linear-gradient(96deg,rgba(255,255,255,.20),transparent 45%,rgba(0,0,0,.07)),
+    repeating-linear-gradient(88deg,rgba(255,255,255,.16) 0 1px,transparent 1px 4px);
+  transform:rotate(-3.4deg);box-shadow:0 2px 6px rgba(0,0,0,.28);
+  border-left:1px dashed rgba(36,34,29,.22);border-right:1px dashed rgba(36,34,29,.22);
+}
+.tape .hand{display:block;text-align:center;line-height:36px;font-family:'Caveat',cursive;
+  font-size:21px;font-weight:600;color:var(--ink);opacity:.95}
+.hand{font-family:var(--hand);font-size:19px;white-space:nowrap}
+/* 尺划直线方括号：全部是直线，不是手绘弧圈 */
+.bracket{position:absolute;left:-6px;right:-6px;top:-2px;bottom:-2px;z-index:3;
+  border-left:2px solid var(--ink);border-right:2px solid var(--ink);
+  border-top:1px solid rgba(36,34,29,.55);border-bottom:1px solid rgba(36,34,29,.55)}
+/* 划掉作废行：left 466px = 前四列宽之和 458px + 8px；原文仍可读 */
+.strike{position:absolute;left:466px;right:10px;top:52%;height:2px;z-index:3;
+  background:var(--ink);opacity:.58;transform:rotate(-.6deg)}
+.void-note,.focus-note{position:absolute;right:12px;top:2px;z-index:4;
+  transform:rotate(-4deg);color:var(--ink)}
+.focus-note{transform:rotate(-3deg)}
+
+/* ── 状态降级：纯数据态 / 打印 / 窄屏，零信息丢失 ──── */
+body[data-plain="on"]{background:#fff}
+body[data-plain="on"] .scene-env,body[data-plain="on"] .deco,
+body[data-plain="on"] .trace{display:none!important}
+body[data-plain="on"] .note{
+  width:min(900px,92vw);margin:24px auto;padding:26px;background:#fff;
+  transform:none;box-shadow:none
+}
+body[data-plain="on"] .up,body[data-plain="on"] .down{color:var(--ink)}
+/* 纯数据态：彩色全部退场，标签保留 1px 轮廓 + 原文字，零信息丢失 */
+body[data-plain="on"] .st.flag{background:none;border-color:var(--rule);color:var(--ink)}
+body[data-plain="on"] .lede b.due{color:var(--ink);border-bottom-color:var(--ink)}
+body[data-demo="true"] .toolbar .scene-note::after{content:" · 示意";opacity:.6}
+
+@media print{
+  html,body{background:#fff!important}
+  .toolbar,.scene-env,.deco,.trace{display:none!important}
+  .note{width:auto;max-width:none;margin:0;padding:0;background:#fff;transform:none;box-shadow:none}
+  .up,.down{color:var(--ink)!important}
+  /* 黑白打印：保留标签轮廓与文字，去掉全部彩色 */
+  .st.flag{background:none!important;border-color:#9A9A9A!important;color:var(--ink)!important}
+  .lede b.due{color:var(--ink)!important;border-bottom-color:var(--ink)!important}
+  .row{break-inside:avoid}
+}
+@media (max-width:768px){
+  .toolbar,.scene-env,.deco,.trace{display:none!important}
+  body{background:#fff}
+  .note{width:calc(100vw - 24px);margin:12px auto;padding:18px 12px;background:#fff;transform:none;box-shadow:none}
+  .nh{flex-direction:column;gap:10px}
+  .nh-r{text-align:left;grid-template-columns:repeat(2,auto);gap:4px 16px}
+  .row{grid-template-columns:46px minmax(0,1.1fr) 58px 58px minmax(0,1.4fr);min-height:0;padding:9px 0;gap:0}
+  .row.head{font-size:8px;letter-spacing:0}
+  .c{padding:0 3px;font-size:11px;overflow-wrap:anywhere;word-break:break-word}
+  .t{font-size:10px}.num{font-size:11px}.st{font-size:9px;white-space:normal}
+  .st.flag{padding:1px 3px;font-size:8px}
+  .judge{font-size:11px;line-height:1.45}
+  .nf{flex-direction:column;gap:2px;font-size:9px}
+  .report{flex-wrap:wrap}
+  .rline{width:150px}.rnote{margin-left:0;white-space:normal}
+}
+/* 真实小屏兜底：判断列独占一行，五列信息全在，不挤压不横滚 */
+@media (max-width:480px){
+  .row{display:flex;flex-wrap:wrap;gap:2px 8px;padding:10px 0}
+  .row .c{padding:0;font-size:11px}
+  .row .c:nth-child(1){flex:0 0 48px}
+  .row .c:nth-child(2){flex:1 1 110px}
+  .row .c:nth-child(3){flex:0 0 62px;text-align:right}
+  .row .c:nth-child(4){flex:0 0 70px}
+  .row .c:nth-child(5){flex:1 1 100%;padding-top:2px}
+  .row.head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+
+<body data-scene-trace="on" data-plain="off" data-demo="true">
+
+<div class="toolbar" role="group" aria-label="样张状态切换">
+  <span class="scene-note">行情晨会速记 · 视觉参考样张</span>
+  <button type="button" id="traceBtn" aria-pressed="true">阅批痕迹 · 开</button>
+  <button type="button" id="plainBtn" aria-pressed="false">纯数据态</button>
+</div>
+
+<!-- L1 环境层：显示器下边框 + 键盘上沿（交易台的物理事实，均只在内容容器外） -->
+<div class="scene-env bezel" aria-hidden="true">
+  <span class="bezel-clock">10:22</span>
+</div>
+<div class="scene-env keyboard" aria-hidden="true"></div>
+
+<main class="note">
+
+  <!-- 功能性装饰：时段刻度栏（行情软件时间轴，只画刻度不写数字）/ 便签页码 -->
+  <div class="deco time-ruler" aria-hidden="true"></div>
+  <div class="deco page-no" aria-hidden="true">01 / 01</div>
+
+  <!-- 痕迹 1/3：美纹纸胶带 + 记号笔日期 -->
+  <div class="trace tape" aria-hidden="true"><span class="hand">10.12</span></div>
+
+  <header class="nh">
+    <div>
+      <div class="kicker">晨会速记 / A 班</div>
+      <h1>10.12 <span>·</span> 盘中速记</h1>
+    </div>
+    <div class="nh-r">
+      <div><b>MKT-1012-01</b><small>示意编号</small></div>
+      <div><b>行情终端 · 快照 10:20</b><small>数据源 / 时刻</small></div>
+      <div><b>样例数据 · 非实时</b><small>不构成投资建议</small></div>
+    </div>
+  </header>
+
+  <p class="lede">盘前 3 条预判，开盘后 <b>1 条证伪</b>、<b>1 条兑现</b>；<b class="due">10:30 前报经理</b>。</p>
+
+  <!-- L0 核心：五列窄表。状态列承载 L2 想表达的全部结论，剥离后信息零丢失 -->
+  <div class="market" role="table" aria-label="2026.10.12 晨会速记：盘前预判与盘中观察（示意数据，非实时行情）">
+    <div class="thead" role="rowgroup">
+      <div class="row head" role="row">
+        <span class="c" role="columnheader">时段</span>
+        <span class="c" role="columnheader">板块 / 标的</span>
+        <span class="c num" role="columnheader">变动</span>
+        <span class="c" role="columnheader">状态</span>
+        <span class="c" role="columnheader">判断</span>
+      </div>
+    </div>
+    <div class="tbody" role="rowgroup">
+
+      <div class="row" role="row">
+        <span class="c t" role="cell">09:25</span>
+        <span class="c name" role="cell">贵金属 / 黄金</span>
+        <span class="c num flat" role="cell"><span class="sr-only">盘前无报价 </span>—</span>
+        <span class="c st" role="cell">[盘前预判]</span>
+        <span class="c judge" role="cell">隔夜走强，关注开盘缺口</span>
+      </div>
+
+      <!-- 痕迹 3/3：划掉的作废行（原文仍可读）。结论「已证伪」已在 L0 状态列 -->
+      <div class="row void" role="row">
+        <span class="c t" role="cell">09:25</span>
+        <span class="c name" role="cell">电力设备</span>
+        <span class="c num flat" role="cell"><span class="sr-only">盘前无报价 </span>—</span>
+        <span class="c st flag neg" role="cell">[已证伪]</span>
+        <span class="c judge" role="cell">招标预期，若不高开即证伪</span>
+        <span class="trace strike" aria-hidden="true"></span>
+        <span class="trace hand void-note" aria-hidden="true">证伪 10:05</span>
+      </div>
+
+      <div class="row" role="row">
+        <span class="c t" role="cell">09:30</span>
+        <span class="c name" role="cell">半导体</span>
+        <span class="c num up" role="cell"><span class="sr-only">涨 </span>+0.42%</span>
+        <span class="c st" role="cell">[只观察]</span>
+        <span class="c judge" role="cell">高开但量能未跟，只观察</span>
+      </div>
+
+      <!-- 痕迹 2/3：尺划直线框。结论「兑现」已在 L0 状态列 -->
+      <div class="row focus" role="row">
+        <span class="c t" role="cell">10:00</span>
+        <span class="c name" role="cell">有色金属</span>
+        <span class="c num up" role="cell"><span class="sr-only">涨 </span>+2.34%</span>
+        <span class="c st hit flag pos" role="cell">[兑现]</span>
+        <span class="c judge" role="cell">放量兑现，涨幅居前</span>
+        <span class="trace bracket" aria-hidden="true"></span>
+        <span class="trace hand focus-note" aria-hidden="true">↑ 兑现</span>
+      </div>
+
+      <div class="row" role="row">
+        <span class="c t" role="cell">10:20</span>
+        <span class="c name" role="cell">银行</span>
+        <span class="c num down" role="cell"><span class="sr-only">跌 </span>-0.87%</span>
+        <span class="c st" role="cell">[符合预判]</span>
+        <span class="c judge" role="cell">资金分流，与预判一致</span>
+      </div>
+
+    </div>
+  </div>
+
+  <section class="report" aria-label="报送栏，待填">
+    <span class="rl">10:30 报经理：</span>
+    <span class="rline" aria-label="待填：加仓或只观察"></span>
+    <span class="rnote">口径：较前收 · 单位 % · 快照非实时</span>
+  </section>
+
+  <footer class="nf">
+    <span>样例数据 · 非实时行情 · 不构成投资建议</span>
+    <span>数据源：行情终端（示意） · 快照 10:20 · MKT-1012-01</span>
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  var b=document.body,t=document.getElementById('traceBtn'),p=document.getElementById('plainBtn');
+  var q=new URLSearchParams(location.search);
+  if(q.get('trace')==='off') b.setAttribute('data-scene-trace','off');
+  if(q.get('plain')==='on') b.setAttribute('data-plain','on');
+  function sync(){
+    var on=b.getAttribute('data-scene-trace')==='on';
+    t.setAttribute('aria-pressed',String(on));
+    t.textContent='阅批痕迹 · '+(on?'开':'关');
+    var pl=b.getAttribute('data-plain')==='on';
+    p.setAttribute('aria-pressed',String(pl));
+    p.textContent=pl?'返回场景态':'纯数据态';
+  }
+  t.addEventListener('click',function(){
+    b.setAttribute('data-scene-trace',b.getAttribute('data-scene-trace')==='on'?'off':'on');sync();
+  });
+  p.addEventListener('click',function(){
+    b.setAttribute('data-plain',b.getAttribute('data-plain')==='on'?'off':'on');sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>
