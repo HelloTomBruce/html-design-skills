@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>翠峰山 A 线路书（示意）｜山野等高线路书</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=JetBrains+Mono:wght@400;500;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
+<!-- Tailwind v3 Play CDN：仅作增强。全部关键排版样式写在下方 <style> 内，无 JS 时页面完整可读。 -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!--
+  scene / 场景锚点五问 —— doc-trail-map
+  1 谁在读      : 徒步者本人（规划者与行走者同一人）；出发前读一遍，路上每个 waypoint 掏出再读。没有第二个人
+  2 什么时候    : 2026.11.14 周六 06:30，天刚亮，出发前；以及路上每个 waypoint 处
+  3 物理事实    : 一张折成口袋大小的地形图路书，摊在山脚停车场的引擎盖上；
+                  纸面有十字折痕；自带印刷的等高线、指北针、比例尺、图例
+  4 谁动过它    : 只有本人 —— 昨晚在家用铅笔描了 A 线、圈了大垭口写下「14:00」；
+                  上周踩点时图掉在泥地里（左下角泥点）；返程记录栏还空着
+  5 读完做什么  : 确认「按 A 线走，14:00 前通过大垭口（WP4）」；
+                  回退规则：12:30 未到 WP4 即放弃登顶，原路下撤至 WP2 走林场公路
+
+  三层证据：L0 内容层（永不可剥离：地图 / 图例 / waypoint 表 / 决定带 / 返程记录栏）
+            L1 环境层（引擎盖车漆与晨光，只在页面外容器，≤12%）
+            L2 痕迹层（折痕 / 铅笔描线 / 铅笔圈注 / 手写补给 / 泥点，共 6 处，默认关闭可一键剥离）
+  零信息丢失：L2 想表达的「14:00 前过垭口」「WP3 补水」，已以结构化文字写在 L0 的
+            今日决定带与 waypoint 表备注列；痕迹只是同一信息的人手版本。
+            剥掉 L1+L2 后，本页仍是一份完整、专业、可打印的路书。
+  图例解码义务：地图上每个符号 / 线型 / 颜色都在图例（L0）里有对应条目，任何状态不删；
+            地图与剖面的全部读数在 waypoint 表中有文字等价物（图形零独占信息）。
+
+  色彩：纸面唯一彩色 = 水系细蓝线 #4F7290（「蓝色=水」的制图硬约定，数据语义色，面积 ≤5%）；
+  不设风格专色、无第二色相；打印 / 纯数据态蓝线转灰线，图例文字完整保留。
+
+  动效：仅地图步道线与海拔剖面的一次性描线（stroke-dashoffset，0.9s，只播一次，不错峰）；
+  prefers-reduced-motion 与打印态下关闭并直接呈现末态。
+
+  本文件是视觉参考样张：<body data-scene-trace="off" data-plain="off" data-demo="true">，
+  痕迹层默认关闭（工具栏或 ?trace=on 可开启查看），真实生成时同样默认 off。
+  打印 / 纯数据态 / ≤768px 一律剥离 L1+L2。
+
+  ⚠️ 以下山名、地名、海拔、里程、时刻、天气、图号均为虚构的版式示意。
+  交付真实产品前必须清除：山名「翠峰山」、图号 CF-TRAIL-01、日期 2026.11.14、天气行、
+  全部 waypoint 示意数据、两处手写铅笔注记；缺失的真实信息写【待补】（如紧急联络），不得编造。
+-->
+<style>
+:root{
+  --paper:#EADFC2; --ink:#29261F; --ink2:#6F6350; --rule:#D6C6A2;
+  --contour:#8B6B4A;
+  /* 水系蓝：唯一彩色，数据语义色（蓝色=水的制图硬约定），仅水系细线与图例对应项，面积 ≤5% */
+  --water:#4F7290;
+  --hood:#232A2B; --pencil:#4A4640; --mud:#6B5636;
+  --serif:'Noto Serif SC',serif; --sans:'Noto Sans SC',sans-serif; --mono:'JetBrains Mono',monospace;
+  --hand:'Ma Shan Zheng','Caveat',cursive;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  position:relative;margin:0;color:var(--ink);font:14px/1.7 var(--sans);
+  /* L1 环境层：引擎盖车漆 + 清晨侧光（实物本色，≤12% 对比度） */
+  background-color:var(--hood);
+  background-image:
+    radial-gradient(ellipse at 18% 0%,rgba(232,223,194,.10),transparent 55%),
+    radial-gradient(ellipse at 85% 92%,rgba(233,226,206,.08),transparent 60%),
+    linear-gradient(168deg,#2A3233 0%,#232A2B 46%,#1B2122 100%);
+  -webkit-font-smoothing:antialiased;
+}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+/* ── 工具栏：仅样张用，无 JS 时内容完整可读 ─────────── */
+.toolbar{
+  position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  gap:14px;flex-wrap:wrap;padding:9px 18px;
+  background:rgba(20,25,26,.94);color:#E9E2CE;font-size:12px;letter-spacing:.02em;
+}
+.toolbar .scene-note{opacity:.78;font-family:var(--mono);font-size:11px}
+.toolbar button{
+  font:500 12px var(--sans);cursor:pointer;padding:5px 13px;
+  border:1px solid rgba(233,226,206,.45);border-radius:2px;background:transparent;color:inherit;
+}
+.toolbar button[aria-pressed="true"]{background:#E9E2CE;color:#26291F;border-color:#E9E2CE}
+button:focus-visible{outline:2px solid #EADFC2;outline-offset:3px}
+body[data-demo="true"] .toolbar .scene-note::after{content:" · 示意样张";opacity:.6}
+
+/* ── 地图纸（L0 容器） ─────────────────────────────── */
+.map{
+  position:relative;width:min(980px,calc(100vw - 72px));margin:34px auto 96px;
+  padding:40px 46px 34px;background:var(--paper);transform:rotate(-.3deg);
+  box-shadow:0 2px 3px rgba(0,0,0,.24),0 30px 54px -18px rgba(0,0,0,.6);
+}
+/* 纸纹（功能性装饰：地图纸纤维，≤12% 对比度） */
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:
+    repeating-linear-gradient(94deg,rgba(139,107,74,.028) 0 1px,transparent 1px 6px),
+    repeating-linear-gradient(2deg,rgba(41,38,31,.02) 0 1px,transparent 1px 9px);
+}
+.map-inner{position:relative;z-index:2}
+
+/* ── L2 痕迹层：折痕 / 泥点 / 铅笔（默认关闭） ─────── */
+.trace{display:none}
+body[data-scene-trace="on"] .trace{display:block}
+.grain,.trace{pointer-events:none}
+/* 折痕：贯穿纸面的 1.5px 极浅折线，≤10% 对比度，不遮挡任何字形 → 图被折成口袋大小 */
+.crease-v{position:absolute;top:0;bottom:0;left:33.5%;width:7px;z-index:3;
+  background:linear-gradient(90deg,transparent,rgba(41,38,31,.07) 38%,rgba(255,255,255,.20) 50%,rgba(41,38,31,.07) 62%,transparent)}
+.crease-h{position:absolute;left:0;right:0;top:52%;height:7px;z-index:3;
+  background:linear-gradient(180deg,transparent,rgba(41,38,31,.07) 38%,rgba(255,255,255,.20) 50%,rgba(41,38,31,.07) 62%,transparent)}
+/* 泥点：左下角图廓外缘一簇 → 上周踩点时图掉在泥地里 */
+.mud{position:absolute;left:16px;bottom:12px;width:96px;height:48px;z-index:3;opacity:.55;
+  background:
+    radial-gradient(circle at 12px 30px,rgba(107,86,54,.38) 0 2.5px,transparent 3px),
+    radial-gradient(circle at 26px 18px,rgba(107,86,54,.30) 0 1.8px,transparent 2.2px),
+    radial-gradient(circle at 40px 34px,rgba(107,86,54,.42) 0 3px,transparent 3.5px),
+    radial-gradient(circle at 58px 22px,rgba(107,86,54,.26) 0 1.6px,transparent 2px),
+    radial-gradient(circle at 72px 36px,rgba(107,86,54,.34) 0 2.2px,transparent 2.6px),
+    radial-gradient(circle at 84px 14px,rgba(107,86,54,.24) 0 1.4px,transparent 1.8px);
+}
+
+/* ── M1 图头 ──────────────────────────────────────── */
+.mh{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:28px;
+  padding:0 0 14px;border-bottom:1px solid var(--ink)}
+.kicker{font:500 11px var(--mono);letter-spacing:.14em;color:var(--ink2)}
+.mh h1{margin:6px 0 0;font:700 34px/1.25 var(--serif);letter-spacing:.03em}
+.mh .sub{margin:8px 0 0;font:500 12px var(--mono);color:var(--ink2);font-variant-numeric:tabular-nums}
+.mh .sub b{color:var(--ink);font-weight:700}
+.mh .sub span+span::before{content:"·";margin:0 10px;color:var(--rule)}
+.compass{flex:0 0 auto;width:64px;height:64px;margin-top:2px}
+
+/* ── M3 今日决定带（L0，先于一切细节） ─────────────── */
+.decision{margin:18px 0 0;padding:14px 0 13px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.decision .dl{font:500 10px var(--mono);letter-spacing:.18em;color:var(--ink2)}
+.decision p{margin:6px 0 0;font-size:15px;line-height:1.75;max-width:65ch}
+.decision b{font-weight:700;border-bottom:1px solid var(--ink)}
+
+/* ── M2 地图区 + M2b 图例（图例满宽横排在地图下方，避免侧栏留白） ── */
+.mapzone{margin-top:22px}
+.mapfig{margin:0}
+.mapframe{border:1px solid var(--ink);padding:6px;background:rgba(255,255,255,.14)}
+.mapframe svg{display:block;width:100%;height:auto}
+.mapfig figcaption{margin-top:8px;font:400 10px var(--mono);color:var(--ink2)}
+.legend{margin-top:14px;border:1px solid var(--ink);padding:12px 14px 10px}
+.legend h2{margin:0 0 4px;font:700 12px var(--sans);letter-spacing:.14em}
+.legend ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px}
+.legend li{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid var(--rule);font-size:11.5px;line-height:1.5}
+.legend li:nth-child(-n+4){border-top:0}
+.legend .sw{flex:0 0 40px;margin-top:2px}
+.legend .sw svg{display:block;width:40px;height:18px}
+.legend .lt{color:var(--ink2)}
+
+/* 地图 SVG 内部用色 */
+.c-line{fill:none;stroke:var(--contour);stroke-width:1;opacity:.55}
+.c-road{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:6 4}
+.c-water{fill:none;stroke:var(--water);stroke-width:1.3}
+.c-wp{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.c-wpn{font:500 9px var(--mono);fill:var(--ink);text-anchor:middle}
+.c-lab{font:500 9px var(--mono);fill:var(--ink2)}
+.c-mark{fill:none;stroke:var(--ink);stroke-width:1.2}
+.c-scale{font:400 8px var(--mono);fill:var(--ink2)}
+/* 铅笔痕迹（L2，在 SVG 内） */
+.trace.c-pencil{fill:none;stroke:var(--pencil);stroke-width:2.2;stroke-linecap:round;opacity:.45}
+.trace.c-circle{fill:none;stroke:var(--pencil);stroke-width:2;opacity:.6}
+.trace.c-circle2{fill:none;stroke:var(--pencil);stroke-width:1.6;opacity:.38}
+.trace.c-hand{font-family:'Caveat',cursive;font-size:22px;font-weight:600;fill:var(--pencil);opacity:.85}
+.trace.c-handzh{font-family:var(--hand);font-size:16px;fill:var(--pencil);opacity:.85}
+
+/* 一次性描线动效：0.9s、只播一次、不错峰；末态即完整图形。
+   剖面实线用 dashoffset 描线；步道虚线改用 mask 揭示（保住 dasharray 虚线语义） */
+.draw{stroke-dasharray:1000;stroke-dashoffset:1000;animation:tm-draw .9s ease-out forwards}
+@keyframes tm-draw{to{stroke-dashoffset:0}}
+.wipe-rect{transform-box:fill-box;transform-origin:left center;animation:tm-wipe .9s ease-out forwards}
+@keyframes tm-wipe{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* ── M4 waypoint 编号链条表（L0 核心） ─────────────── */
+.wps{margin-top:24px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.wps>h2{margin:0;padding:10px 0 8px;font:700 12px var(--sans);letter-spacing:.14em;border-bottom:1px solid var(--rule)}
+.wrow{display:grid;grid-template-columns:40px minmax(86px,1fr) 58px 62px 56px 62px minmax(96px,.95fr) minmax(0,1.55fr);
+  align-items:center;gap:0 8px;min-height:44px;padding:5px 0;border-bottom:1px solid var(--rule)}
+.wrow:last-child{border-bottom:0}
+.wrow.head{min-height:30px;padding:4px 0;font:500 10px var(--mono);letter-spacing:.08em;color:var(--ink2)}
+.c{padding:0 2px;font-size:12.5px;min-width:0}
+.no{font:700 12px var(--mono);font-variant-numeric:tabular-nums}
+.place{font-weight:500}
+.num{font:500 12px var(--mono);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eta{font:700 12px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.water-t{font-size:12px;color:var(--ink)}
+.water-t.none{color:var(--ink2)}
+.note{font-size:12px;line-height:1.5;color:var(--ink)}
+.note .mark{font-weight:700}
+/* 垭口行：时间约束只加粗加下划线，不用色（炭黑墨是唯一强调手段） */
+.wrow.pass .eta,.wrow.pass .note .mark{border-bottom:1px solid var(--ink)}
+
+/* ── M5 海拔剖面 ──────────────────────────────────── */
+.profile{margin-top:22px}
+.profile h2{margin:0 0 8px;font:700 12px var(--sans);letter-spacing:.14em}
+.profile svg{display:block;width:100%;height:auto}
+.p-axis{stroke:var(--ink);stroke-width:1}
+.p-line{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
+.p-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.4}
+.p-lab{font:400 8.5px var(--mono);fill:var(--ink2);text-anchor:middle}
+.p-note{font:400 10px var(--mono);color:var(--ink2);margin-top:6px}
+
+/* ── M6 风险与下撤 ─────────────────────────────────── */
+.risks{margin-top:22px;border-top:1px solid var(--ink);padding-top:10px}
+.risks h2{margin:0 0 6px;font:700 12px var(--sans);letter-spacing:.14em}
+.risks ul{list-style:none;margin:0;padding:0;max-width:65ch}
+.risks li{position:relative;padding:3px 0 3px 18px;font-size:13px;line-height:1.7}
+.risks li::before{content:"—";position:absolute;left:0;color:var(--ink2)}
+.risks b{font-weight:700}
+
+/* ── M7 返程记录栏（留白 = 未发生的动作） ──────────── */
+.return-log{margin-top:22px;border-top:1px solid var(--ink);padding-top:10px}
+.return-log h2{margin:0 0 4px;font:700 12px var(--sans);letter-spacing:.14em}
+.return-log .rh{font:400 10px var(--mono);color:var(--ink2);margin:0 0 10px}
+.rlines{display:flex;flex-wrap:wrap;gap:14px 28px}
+.ritem{display:flex;align-items:baseline;gap:8px;font-size:13px;white-space:nowrap}
+.rline{display:inline-block;height:19px;border-bottom:1px solid var(--ink)}
+.w-time{width:84px}.w-mid{width:180px}.w-long{width:260px}
+
+/* ── M8 页脚 ──────────────────────────────────────── */
+.mf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 20px;margin-top:20px;
+  padding-top:10px;border-top:1px solid var(--rule);font:400 10px/1.6 var(--mono);color:var(--ink2)}
+
+/* ── 纯数据态 / 打印 / 窄屏：剥离 L1+L2，零信息丢失 ── */
+body[data-plain="on"]{background:#fff}
+body[data-plain="on"] .toolbar,
+body[data-plain="on"] .grain,body[data-plain="on"] .trace{display:none!important}
+body[data-plain="on"] .map{width:min(920px,94vw);margin:22px auto;padding:26px;background:#fff;transform:none;box-shadow:none}
+/* 水系蓝退场为灰线，图例文字与符号轮廓保留（信息不丢） */
+body[data-plain="on"] .c-water{stroke:#8A8578}
+body[data-plain="on"] .sw .c-water{stroke:#8A8578}
+body[data-plain="on"] .draw{animation:none;stroke-dashoffset:0}
+body[data-plain="on"] .wipe-rect{animation:none;transform:none}
+
+@media print{
+  html,body{background:#fff!important}
+  .toolbar,.grain,.trace{display:none!important}
+  .map{width:auto;max-width:none;margin:0;padding:0;background:#fff;transform:none;box-shadow:none}
+  .mapframe{background:#fff}
+  .c-water{stroke:#8A8578!important}
+  .draw{animation:none!important;stroke-dashoffset:0!important}
+  .wipe-rect{animation:none!important;transform:none!important}
+  .wrow,.legend,.decision,.return-log{break-inside:avoid}
+  @page{size:A4 portrait;margin:14mm}
+}
+@media (max-width:768px){
+  .toolbar,.grain,.trace{display:none!important}
+  body{background:#fff}
+  .map{width:calc(100vw - 20px);margin:10px auto;padding:18px 14px;background:#fff;transform:none;box-shadow:none}
+  .mh{flex-direction:column;gap:12px}
+  .mh h1{font-size:26px}
+  .compass{width:52px;height:52px}
+  .mapzone{margin-top:16px}
+  .legend ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .legend li:nth-child(-n+4){border-top:1px solid var(--rule)}
+  .legend li:nth-child(-n+2){border-top:0}
+  .decision p{font-size:14px}
+  /* waypoint 表折行为带标签的块：不删列、不丢行，零信息丢失 */
+  .wrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;padding:10px 0}
+  .wrow.head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .c{font-size:12px;padding:0}
+  .c::before{content:attr(data-l);display:block;font:500 9px var(--mono);letter-spacing:.08em;color:var(--ink2)}
+  .num,.eta{text-align:left}
+  .note{grid-column:1 / -1}
+  .rlines{flex-direction:column;gap:8px}
+  .ritem{white-space:normal}
+  .w-long{width:200px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .draw{stroke-dashoffset:0!important}
+  .wipe-rect{transform:none!important}
+}
+</style>
+</head>
+
+<body data-scene-trace="off" data-plain="off" data-demo="true">
+
+<div class="toolbar" role="group" aria-label="样张状态切换">
+  <span class="scene-note">山野等高线路书 · 视觉参考样张（痕迹层默认关闭）</span>
+  <button type="button" id="traceBtn" aria-pressed="false">场景痕迹 · 关</button>
+  <button type="button" id="plainBtn" aria-pressed="false">纯数据态</button>
+</div>
+
+<main class="map">
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- L2 痕迹 1/6 + 2/6：十字折痕（图被折成口袋大小带上山） -->
+  <div class="trace crease-v" aria-hidden="true"></div>
+  <div class="trace crease-h" aria-hidden="true"></div>
+  <!-- L2 痕迹 6/6：泥点一簇（上周踩点时图掉在泥地里） -->
+  <div class="trace mud" aria-hidden="true"></div>
+
+  <div class="map-inner">
+
+    <!-- M1 图头 -->
+    <header class="mh">
+      <div>
+        <div class="kicker" data-demo="true">图号 CF-TRAIL-01 · 第 1 版 · 制图 2026.11.10</div>
+        <h1 data-demo="true">翠峰山 · 北坡主脊线（A 线）</h1>
+        <p class="sub" data-demo="true"><span>环线 · 全长 <b>12.0 km</b></span><span>累计爬升 <b>≈890 m</b></span><span>行进约 <b>6.5 h</b></span><span>含休整约 <b>7.5 h</b></span><span>出发 <b>06:30</b></span></p>
+        <p class="sub" data-demo="true"><span>2026.11.14 周六</span><span>晴 · 山间 4–14°C</span><span>午后山口阵风 5 级</span></p>
+      </div>
+      <!-- 指北针（功能性装饰：定向工序，页边） -->
+      <svg class="compass" viewBox="0 0 64 64" role="img" aria-label="指北针：箭头指向为北">
+        <circle cx="32" cy="32" r="29" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+        <circle cx="32" cy="32" r="23" fill="none" stroke="var(--ink)" stroke-width=".6" opacity=".5"/>
+        <path d="M32 8 L37 32 L32 27 L27 32 Z" fill="var(--ink)"/>
+        <path d="M32 56 L37 32 L32 37 L27 32 Z" fill="none" stroke="var(--ink)" stroke-width="1"/>
+        <text x="32" y="20" text-anchor="middle" font-family="var(--mono)" font-size="9" font-weight="700" fill="var(--paper)">N</text>
+      </svg>
+    </header>
+
+    <!-- M3 今日决定带（L0：铅笔圈注想表达的结论，已先写在这里 —— 信息双写） -->
+    <section class="decision" aria-label="今日决定与回退规则">
+      <div class="dl">今日决定 / DECISION</div>
+      <p>按 <b>A 线（北坡主脊）</b>走，<b>14:00 前通过大垭口（WP4）</b>。回退规则：<b>12:30</b> 仍未到 WP4 即放弃登顶，原路下撤至 WP2 走林场公路。B 线（南坡缓线 14.5 km / 约 8 h）过垭口时点错过午后阵风窗口，今日不采用。</p>
+    </section>
+
+    <!-- M2 地图区 + M2b 图例 -->
+    <div class="mapzone">
+      <figure class="mapfig">
+        <div class="mapframe">
+        <svg viewBox="0 0 720 400" role="img" aria-label="翠峰山 A 线示意地形图：等高线、步道、水系与 waypoint 编号 0 至 7；全部读数见下方 waypoint 表">
+          <!-- 等高线（自由曲线，测绘工序；不压任何读数区） -->
+          <path class="c-line" d="M545,52 C585,55 612,82 608,118 C604,156 578,178 540,176 C500,174 478,148 482,110 C486,74 508,49 545,52 Z"/>
+          <path class="c-line" d="M545,78 C572,80 590,98 587,122 C584,148 566,160 542,158 C516,156 502,140 505,114 C508,90 520,76 545,78 Z"/>
+          <path class="c-line" d="M546,100 C560,101 570,110 568,124 C566,138 556,144 543,142 C530,140 522,132 524,118 C526,106 533,99 546,100 Z"/>
+          <path class="c-line" d="M175,72 C214,74 240,98 236,132 C232,166 206,184 170,182 C134,180 112,156 116,120 C120,88 138,70 175,72 Z"/>
+          <path class="c-line" d="M176,100 C200,101 216,116 213,136 C210,156 194,166 172,164 C150,162 138,148 141,126 C144,108 154,99 176,100 Z"/>
+          <path class="c-line" d="M360,210 C400,168 470,160 520,196 C560,224 560,262 516,278 C460,298 380,286 348,252 C330,232 338,224 360,210 Z"/>
+          <path class="c-line" d="M620,268 C650,270 668,288 664,312 C660,336 640,348 614,346 C588,344 574,326 578,302 C582,280 594,266 620,268 Z"/>
+          <!-- 水系（数据语义色：蓝色=水，面积 ≤5%） -->
+          <path class="c-water" d="M88,40 C108,118 100,198 140,285 C160,322 186,352 214,378"/>
+          <path class="c-water" d="M362,58 C352,128 346,190 336,228"/>
+          <!-- 步道 A 线（印刷虚线；一次性揭示动效用 mask，保住虚线语义） -->
+          <defs>
+            <mask id="routeWipe" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="400">
+              <rect class="wipe-rect" x="0" y="0" width="720" height="400" fill="#fff"/>
+            </mask>
+          </defs>
+          <polyline class="c-road" mask="url(#routeWipe)" points="60,330 140,290 235,255 330,235 445,175 545,115 455,250 120,348"/>
+          <!-- L2 痕迹 3/6：铅笔描 A 线（昨晚规划，沿印刷步道略有偏移） -->
+          <polyline class="trace c-pencil" points="60,330 140,290 235,255 330,235 445,175 545,115 455,250 120,348" transform="translate(2,-2)" aria-hidden="true"/>
+          <!-- waypoint 编号圈 0–7 -->
+          <g>
+            <circle class="c-wp" cx="60" cy="330" r="8"/><text class="c-wpn" x="60" y="333.5">0</text><text class="c-lab" x="72" y="334">停车场</text>
+            <circle class="c-wp" cx="140" cy="290" r="8"/><text class="c-wpn" x="140" y="293.5">1</text><text class="c-lab" x="152" y="294">溪涧木桥</text>
+            <circle class="c-wp" cx="235" cy="255" r="8"/><text class="c-wpn" x="235" y="258.5">2</text><text class="c-lab" x="247" y="252">观景台岔口</text>
+            <circle class="c-wp" cx="330" cy="235" r="8"/><text class="c-wpn" x="330" y="238.5">3</text><text class="c-lab" x="342" y="240">冷杉营地</text>
+            <circle class="c-wp" cx="445" cy="175" r="8"/><text class="c-wpn" x="445" y="178.5">4</text><text class="c-lab" x="488" y="180">大垭口</text>
+            <circle class="c-wp" cx="545" cy="115" r="8"/><text class="c-wpn" x="545" y="118.5">5</text><text class="c-lab" x="530" y="98">翠峰顶</text>
+            <circle class="c-wp" cx="455" cy="250" r="8"/><text class="c-wpn" x="455" y="253.5">6</text><text class="c-lab" x="467" y="254">南坡岔口</text>
+            <circle class="c-wp" cx="120" cy="348" r="8"/><text class="c-wpn" x="120" y="351.5">7</text><text class="c-lab" x="132" y="352">停车场</text>
+          </g>
+          <!-- 垭口 ▲ / 营地 / 下撤点 ✕（含义见图例） -->
+          <path class="c-mark" d="M437,158 L445,146 L453,158 Z"/>
+          <path class="c-mark" d="M318,222 L326,211 L334,222 Z M326,211 L326,222"/>
+          <path class="c-mark" d="M222,238 L232,248 M232,238 L222,248"/>
+          <!-- L2 痕迹 4/6：铅笔圈大垭口 + 手写「14:00」（结论已双写于决定带与备注列） -->
+          <ellipse class="trace c-circle" cx="447" cy="168" rx="33" ry="24" transform="rotate(-8 447 168)" aria-hidden="true"/>
+          <ellipse class="trace c-circle2" cx="447" cy="168" rx="36" ry="26.5" transform="rotate(-4 447 168)" aria-hidden="true"/>
+          <text class="trace c-hand" x="492" y="150" transform="rotate(-6 492 150)" aria-hidden="true">14:00!</text>
+          <!-- L2 痕迹 5/6：手写「WP3 补水 2L」（等价物已在水源列） -->
+          <text class="trace c-handzh" x="286" y="276" transform="rotate(-4 286 276)" aria-hidden="true">WP3 补水 2L</text>
+          <!-- 比例尺（功能性装饰：量距工序，图廓下缘） -->
+          <g>
+            <rect x="40" y="368" width="40" height="6" fill="var(--ink)"/>
+            <rect x="80" y="368" width="40" height="6" fill="none" stroke="var(--ink)" stroke-width="1"/>
+            <text class="c-scale" x="40" y="364">0</text>
+            <text class="c-scale" x="80" y="364">1</text>
+            <text class="c-scale" x="118" y="364">2 km</text>
+            <text class="c-scale" x="40" y="386">示意比例 · 非精确量测</text>
+          </g>
+        </svg>
+        </div>
+        <figcaption>图 1 · A 线示意地形图（图上符号含义见下方图例；等高线仅示意走向，非按比例测绘；全部海拔 / 里程 / 时刻读数见 waypoint 表）</figcaption>
+      </figure>
+
+      <!-- M2b 图例（L0，硬要求：解码地图上每一个符号 / 线型 / 颜色，任何状态不删） -->
+      <aside class="legend" aria-label="图例">
+        <h2>图例 / LEGEND</h2>
+        <ul>
+          <li>
+            <span class="sw"><svg viewBox="0 0 40 18" aria-hidden="true"><path d="M2,13 C10,5 18,16 28,7 C32,4 36,6 38,8" fill="none" stroke="var(--contour)" stroke-width="1"/></svg></span>
+            <span><b>等高线</b><br><span class="lt">同海拔各点的连线；线越密坡越陡，闭合小圈多为山顶。本图仅示意走向，非按比例测绘</span></span>
+          </li>
+          <li>
+            <span class="sw"><svg viewBox="0 0 40 18" aria-hidden="true"><line x1="3" y1="9" x2="37" y2="9" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 4"/></svg></span>
+            <span><b>步道（A 线）</b><br><span class="lt">印刷虚线为今日所走北坡主脊线</span></span>
+          </li>
+          <li>
+            <span class="sw"><svg viewBox="0 0 40 18" aria-hidden="true"><line class="c-water" x1="3" y1="9" x2="37" y2="9" stroke="var(--water)" stroke-width="1.3"/></svg></span>
+            <span><b>水系</b><br><span class="lt">溪流；饮用需过滤。蓝色为水，黑白打印时显示为灰线</span></span>
+          </li>
+          <li>
+            <span class="sw"><svg viewBox="0 0 40 18" aria-hidden="true"><circle cx="20" cy="9" r="6.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/><text x="20" y="12.5" text-anchor="middle" font-family="var(--mono)" font-size="8" font-weight="500" fill="var(--ink)">3</text></svg></span>
+            <span><b>waypoint 编号圈</b><br><span class="lt">0–7 与下方 waypoint 表的编号列一一对应</span></span>
+          </li>
+          <li>
+            <span class="sw"><svg viewBox="0 0 40 18" aria-hidden="true"><path d="M13,14 L20,4 L27,14 Z" fill="none" stroke="var(--ink)" stroke-width="1.2"/></svg></span>
+            <span><b>▲ 垭口</b><br><span class="lt">两山之间的鞍部通道，风大，限时通过</span></span>
+          </li>
+          <li>
+            <span class="sw"><svg viewBox="0 0 40 18" aria-hidden="true"><path d="M11,15 L20,5 L29,15 Z M20,5 L20,15" fill="none" stroke="var(--ink)" stroke-width="1.2"/></svg></span>
+            <span><b>营地</b><br><span class="lt">可扎营 / 休整的平地</span></span>
+          </li>
+          <li>
+            <span class="sw"><svg viewBox="0 0 40 18" aria-hidden="true"><path d="M14,4 L26,14 M26,4 L14,14" fill="none" stroke="var(--ink)" stroke-width="1.2"/></svg></span>
+            <span><b>✕ 下撤点</b><br><span class="lt">可中途退出路线的岔口，通林场公路</span></span>
+          </li>
+          <li>
+            <span class="sw"><svg viewBox="0 0 40 18" aria-hidden="true"><rect x="4" y="6" width="16" height="6" fill="var(--ink)"/><rect x="20" y="6" width="16" height="6" fill="none" stroke="var(--ink)" stroke-width="1"/></svg></span>
+            <span><b>比例尺</b><br><span class="lt">图上一段 = 实地 1 km（示意比例）</span></span>
+          </li>
+        </ul>
+      </aside>
+    </div>
+
+    <!-- M4 waypoint 编号链条表（L0 核心：地图全部读数的文字等价物在此） -->
+    <section class="wps" aria-label="waypoint 编号链条表">
+      <h2>WAYPOINT 链条 · 0 → 7</h2>
+      <div role="table" aria-label="翠峰山 A 线 waypoint 表（示意数据）：编号 / 地点 / 海拔 / 距起点 / 段距 / 预计到达 / 水源 / 备注">
+        <div class="wrow head" role="row">
+          <span class="c" role="columnheader">编号</span>
+          <span class="c" role="columnheader">地点</span>
+          <span class="c num" role="columnheader">海拔 m</span>
+          <span class="c num" role="columnheader">距起点 km</span>
+          <span class="c num" role="columnheader">段距 km</span>
+          <span class="c" role="columnheader">预计到达</span>
+          <span class="c" role="columnheader">水源</span>
+          <span class="c" role="columnheader">备注</span>
+        </div>
+
+        <div class="wrow" role="row" data-demo="true">
+          <span class="c no" role="cell" data-l="编号">WP0</span>
+          <span class="c place" role="cell" data-l="地点">山脚停车场</span>
+          <span class="c num" role="cell" data-l="海拔 m">860</span>
+          <span class="c num" role="cell" data-l="距起点 km">0.0</span>
+          <span class="c num" role="cell" data-l="段距 km">—</span>
+          <span class="c eta" role="cell" data-l="预计到达">06:30</span>
+          <span class="c water-t none" role="cell" data-l="水源">—</span>
+          <span class="c note" role="cell" data-l="备注">出发 · 引擎盖上最后核对</span>
+        </div>
+        <div class="wrow" role="row" data-demo="true">
+          <span class="c no" role="cell" data-l="编号">WP1</span>
+          <span class="c place" role="cell" data-l="地点">溪涧木桥</span>
+          <span class="c num" role="cell" data-l="海拔 m">925</span>
+          <span class="c num" role="cell" data-l="距起点 km">1.8</span>
+          <span class="c num" role="cell" data-l="段距 km">1.8</span>
+          <span class="c eta" role="cell" data-l="预计到达">07:10</span>
+          <span class="c water-t" role="cell" data-l="水源">溪水 · 需过滤</span>
+          <span class="c note" role="cell" data-l="备注">过溪后走右岸上行</span>
+        </div>
+        <div class="wrow" role="row" data-demo="true">
+          <span class="c no" role="cell" data-l="编号">WP2</span>
+          <span class="c place" role="cell" data-l="地点">观景台岔口</span>
+          <span class="c num" role="cell" data-l="海拔 m">1180</span>
+          <span class="c num" role="cell" data-l="距起点 km">4.2</span>
+          <span class="c num" role="cell" data-l="段距 km">2.4</span>
+          <span class="c eta" role="cell" data-l="预计到达">08:25</span>
+          <span class="c water-t none" role="cell" data-l="水源">无</span>
+          <span class="c note" role="cell" data-l="备注"><span class="mark">✕ 下撤点</span> → 林场公路约 3 km</span>
+        </div>
+        <div class="wrow" role="row" data-demo="true">
+          <span class="c no" role="cell" data-l="编号">WP3</span>
+          <span class="c place" role="cell" data-l="地点">冷杉营地</span>
+          <span class="c num" role="cell" data-l="海拔 m">1340</span>
+          <span class="c num" role="cell" data-l="距起点 km">6.5</span>
+          <span class="c num" role="cell" data-l="段距 km">2.3</span>
+          <span class="c eta" role="cell" data-l="预计到达">09:55</span>
+          <span class="c water-t" role="cell" data-l="水源">溪沟 · 需过滤</span>
+          <span class="c note" role="cell" data-l="备注"><span class="mark">营地 · 补水点</span>：补满 2 L，休整 20 分钟</span>
+        </div>
+        <div class="wrow pass" role="row" data-demo="true">
+          <span class="c no" role="cell" data-l="编号">WP4</span>
+          <span class="c place" role="cell" data-l="地点">大垭口</span>
+          <span class="c num" role="cell" data-l="海拔 m">1620</span>
+          <span class="c num" role="cell" data-l="距起点 km">8.9</span>
+          <span class="c num" role="cell" data-l="段距 km">2.4</span>
+          <span class="c eta" role="cell" data-l="预计到达">11:45</span>
+          <span class="c water-t none" role="cell" data-l="水源">无</span>
+          <span class="c note" role="cell" data-l="备注"><span class="mark">▲ 14:00 前必须通过</span>（阵风窗口）</span>
+        </div>
+        <div class="wrow" role="row" data-demo="true">
+          <span class="c no" role="cell" data-l="编号">WP5</span>
+          <span class="c place" role="cell" data-l="地点">翠峰顶</span>
+          <span class="c num" role="cell" data-l="海拔 m">1748</span>
+          <span class="c num" role="cell" data-l="距起点 km">10.4</span>
+          <span class="c num" role="cell" data-l="段距 km">1.5</span>
+          <span class="c eta" role="cell" data-l="预计到达">12:35</span>
+          <span class="c water-t none" role="cell" data-l="水源">无</span>
+          <span class="c note" role="cell" data-l="备注">午餐 30 分钟，注意下撤时点</span>
+        </div>
+        <div class="wrow" role="row" data-demo="true">
+          <span class="c no" role="cell" data-l="编号">WP6</span>
+          <span class="c place" role="cell" data-l="地点">南坡岔口</span>
+          <span class="c num" role="cell" data-l="海拔 m">1260</span>
+          <span class="c num" role="cell" data-l="距起点 km">11.2</span>
+          <span class="c num" role="cell" data-l="段距 km">0.8</span>
+          <span class="c eta" role="cell" data-l="预计到达">13:15</span>
+          <span class="c water-t none" role="cell" data-l="水源">无</span>
+          <span class="c note" role="cell" data-l="备注">接 B 线山径下行</span>
+        </div>
+        <div class="wrow" role="row" data-demo="true">
+          <span class="c no" role="cell" data-l="编号">WP7</span>
+          <span class="c place" role="cell" data-l="地点">山脚停车场</span>
+          <span class="c num" role="cell" data-l="海拔 m">860</span>
+          <span class="c num" role="cell" data-l="距起点 km">12.0</span>
+          <span class="c num" role="cell" data-l="段距 km">0.8</span>
+          <span class="c eta" role="cell" data-l="预计到达">13:55</span>
+          <span class="c water-t none" role="cell" data-l="水源">—</span>
+          <span class="c note" role="cell" data-l="备注">环线闭合 · 回填下方返程记录</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- M5 海拔剖面（只负责「坡的节奏」，全部读数已在上表） -->
+    <section class="profile" aria-label="海拔剖面">
+      <h2>海拔剖面 · 距离 × 海拔</h2>
+      <svg viewBox="0 0 640 190" role="img" aria-label="海拔剖面示意：从停车场 860 米爬升至翠峰顶 1748 米后返回；各点读数见 waypoint 表">
+        <line class="p-axis" x1="30" y1="165" x2="610" y2="165"/>
+        <line class="p-axis" x1="30" y1="20" x2="30" y2="165"/>
+        <polyline class="p-line draw" pathLength="1000" points="40,165 123,155 233,117 339,93 449,51 518,32 555,105 592,165"/>
+        <g>
+          <circle class="p-dot" cx="40" cy="165" r="3.5"/><text class="p-lab" x="40" y="152">860</text>
+          <circle class="p-dot" cx="123" cy="155" r="3.5"/><text class="p-lab" x="123" y="142">925</text>
+          <circle class="p-dot" cx="233" cy="117" r="3.5"/><text class="p-lab" x="233" y="104">1180</text>
+          <circle class="p-dot" cx="339" cy="93" r="3.5"/><text class="p-lab" x="339" y="80">1340</text>
+          <circle class="p-dot" cx="449" cy="51" r="3.5"/><text class="p-lab" x="449" y="38"><tspan font-weight="700" fill="var(--ink)">1620 ▲</tspan></text>
+          <circle class="p-dot" cx="518" cy="32" r="3.5"/><text class="p-lab" x="518" y="19">1748</text>
+          <circle class="p-dot" cx="555" cy="105" r="3.5"/><text class="p-lab" x="555" y="92">1260</text>
+          <circle class="p-dot" cx="592" cy="165" r="3.5"/><text class="p-lab" x="592" y="152">860</text>
+        </g>
+        <text class="p-lab" x="40" y="178">0</text>
+        <text class="p-lab" x="178" y="178">3</text>
+        <text class="p-lab" x="316" y="178">6</text>
+        <text class="p-lab" x="454" y="178">9</text>
+        <text class="p-lab" x="592" y="178">12 km</text>
+        <text class="p-lab" x="470" y="66">14:00 前通过</text>
+      </svg>
+      <p class="p-note">读数单位：海拔 m · 距离 km。剖面仅示意坡度节奏，精确读数以 waypoint 表为准。</p>
+    </section>
+
+    <!-- M6 风险与下撤 -->
+    <section class="risks" aria-label="风险与下撤">
+      <h2>风险与下撤</h2>
+      <ul>
+        <li><b>时间窗口</b>：午后山口阵风 5 级，14:00 后禁止通过大垭口（WP4）。</li>
+        <li><b>回退规则</b>：12:30 仍未到 WP4 即放弃登顶，原路下撤至 WP2 走林场公路（约 3 km 机耕道，全天候可用）。</li>
+        <li><b>水源</b>：仅 WP1 / WP3 可靠补水，WP4 之后全程无水源；WP3 必须补满 2 L。</li>
+        <li data-demo="true"><b>天气</b>：晴，山间 4–14°C；若晨雾 08:00 未散，全部时点顺延 30 分钟。</li>
+      </ul>
+    </section>
+
+    <!-- M7 返程记录栏（留白 = 未发生的动作，刻意不填） -->
+    <section class="return-log" aria-label="返程记录栏，待回填">
+      <h2>返程记录</h2>
+      <p class="rh">回程后回填 · 与计划时点对照，供下次修订</p>
+      <div class="rlines">
+        <span class="ritem">实际通过大垭口 <span class="rline w-time" aria-label="待填：实际通过大垭口时间"></span></span>
+        <span class="ritem">回到停车场 <span class="rline w-time" aria-label="待填：回到停车场时间"></span></span>
+        <span class="ritem">水源实况（WP1 / WP3） <span class="rline w-mid" aria-label="待填：水源实况"></span></span>
+        <span class="ritem">备注 <span class="rline w-long" aria-label="待填：备注"></span></span>
+      </div>
+    </section>
+
+    <footer class="mf">
+      <span>示例路线数据 · 翠峰山为虚构山体 · 出行前请核对真实轨迹 / 天气 / 水源</span>
+      <span>紧急联络：<b>【待补】</b> · 已告知同行联系人：<b>【待补】</b></span>
+      <span data-demo="true">图号 CF-TRAIL-01（示意） · 制图 2026.11.10 · 第 1 版</span>
+    </footer>
+
+  </div>
+</main>
+
+<script>
+(function(){
+  var b=document.body,t=document.getElementById('traceBtn'),p=document.getElementById('plainBtn');
+  var q=new URLSearchParams(location.search);
+  if(q.get('trace')==='on') b.setAttribute('data-scene-trace','on');
+  if(q.get('plain')==='on') b.setAttribute('data-plain','on');
+  function sync(){
+    var on=b.getAttribute('data-scene-trace')==='on';
+    t.setAttribute('aria-pressed',String(on));
+    t.textContent='场景痕迹 · '+(on?'开':'关');
+    var pl=b.getAttribute('data-plain')==='on';
+    p.setAttribute('aria-pressed',String(pl));
+    p.textContent=pl?'返回场景态':'纯数据态';
+  }
+  t.addEventListener('click',function(){
+    b.setAttribute('data-scene-trace',b.getAttribute('data-scene-trace')==='on'?'off':'on');sync();
+  });
+  p.addEventListener('click',function(){
+    b.setAttribute('data-plain',b.getAttribute('data-plain')==='on'?'off':'on');sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

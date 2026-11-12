@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-skin="riso">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON TIDE 霓虹潮 · 杭州站 — 孔版套印演出海报（示意样张）</title>
+
+<!--
+═══════════════════════════════════════════════════════════════════
+ 五问剧本（scene script · poster-gig-riso）
+ ① 谁在读      —— 周五下班路过海报墙的潜在观众（20–35 岁），可能认识也可能不认识台上乐队。
+ ② 什么时候    —— 2026.11.20 周五 21:40，距下一场演出开场前一周的夜里。
+ ③ 何地/物理事实 —— 回声仓库 Livehouse 门口海报墙；新海报浆糊未干、边角翘起，
+                   它盖住上周旧海报的半张，墙面有层层撕痕。
+ ④ 刚发生什么  —— 场地实习生刚把这张「11.27 霓虹潮」海报刷上墙。
+ ⑤ 读完做什么决定 —— 3 秒内读到「谁/何时/何地/多少钱/怎么买票」，然后扫码购票，
+                   或至少掏出手机拍下日期。
+
+ 本模板为非记录族（纯海报信息设计）。工艺层（噪点/错位/露白/套准标记/浆糊角/旧海报）
+ 可由页脚开关一键剥离（data-skin="flat"），剥离后 L0 五问信息完整不变。
+ 示意数据（演出名/乐队/日期/票价/二维码/场地方）均带 data-demo 属性，可一次性清除。
+═══════════════════════════════════════════════════════════════════
+-->
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --paper:#F4EFE3;      /* 米白纸 */
+  --ink:#1A1714;        /* 油墨黑（非纯黑） */
+  --ink2:#5A544B;       /* 次级墨 */
+  --pink:#FF3E7F;       /* 荧光粉专色（全页唯一） */
+  --wall:#3B3733;       /* 海报墙（仅页面外容器） */
+  --old:#D8D0BE;        /* 旧海报残页（仅 L1 环境层） */
+  --shift:4px;          /* 套准错位量，全页统一方向（偏右下） */
+}
+html{background:var(--wall)}
+body{font-family:"Noto Sans SC",sans-serif;color:var(--ink)}
+.font-display{font-family:"Anton","Noto Sans SC",sans-serif}
+.mono{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+
+/* ── 套印层：粉色版在下、油墨版在上，multiply 产生深莓二次色 ── */
+.overprint{position:relative;display:block}
+.overprint .plate-pink{position:absolute;left:var(--shift);top:var(--shift);color:var(--pink);
+  mix-blend-mode:multiply;pointer-events:none;user-select:none}
+.overprint .plate-ink{position:relative;color:var(--ink);mix-blend-mode:multiply}
+
+/* ── 阵容层叠条：粉色块在下错位露出边缘、纸面黑字条在上，±1.5° 内轻旋转，互相叠压 ── */
+.strip{position:relative;transform:rotate(var(--rot,0deg))}
+.strip .strip-block{position:absolute;inset:0;transform:translate(var(--shift),var(--shift));
+  background:var(--pink);mix-blend-mode:multiply}
+.strip .strip-face{position:relative}
+
+/* ── 油墨露白：最大色块边缘的缺墨（纸色斑块） ── */
+.ink-starve::after{content:"";position:absolute;right:-6%;top:-26%;width:34%;height:42%;
+  background:radial-gradient(closest-side,var(--paper) 38%,transparent 72%);pointer-events:none}
+
+/* ── 颗粒噪点（孔版滚筒油墨颗粒，feTurbulence 内联） ── */
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:multiply;
+  filter:url(#riso-grain);background:var(--ink)}
+
+/* ── 浆糊翘起的角（海报墙物理事实） ── */
+.paste-corner{position:absolute;top:-2px;right:-2px;width:64px;height:64px;
+  background:linear-gradient(225deg,var(--wall) 0 46%,#cfc8b8 47% 50%,var(--paper) 51% 100%);
+  box-shadow:-6px 6px 14px rgba(0,0,0,.35);border-radius:0 0 0 6px}
+
+/* ── 旧海报残页（被新海报盖住下半张） ── */
+.old-poster{position:absolute;left:-3.5%;top:4%;width:52%;height:88%;background:var(--old);
+  transform:rotate(-2.2deg);box-shadow:2px 3px 10px rgba(0,0,0,.4);
+  clip-path:polygon(0 0,100% 0,100% 18%,96% 22%,99% 27%,94% 33%,98% 41%,95% 52%,99% 63%,95% 74%,98% 86%,100% 100%,0 100%)}
+.old-poster i{display:block;height:9%;margin:10% 12% 0;background:#b9b09c;border-radius:2px}
+.old-poster i:nth-child(2){width:56%}.old-poster i:nth-child(3){width:72%;height:5%}
+.old-poster i:nth-child(4){width:64%;height:5%}
+
+/* ── 一次性入场：全体同时从夸张错位收敛到套印错位，≤600ms，无错峰；静态终态即默认样式 ── */
+@keyframes settle{from{transform:translate(10px,-10px) rotate(var(--rot,0deg));opacity:.55}
+                  to{transform:translate(0,0) rotate(var(--rot,0deg));opacity:1}}
+.enter{animation:settle .55s cubic-bezier(.25,.9,.3,1) both}
+
+/* mix-blend-mode 降级说明：不支持 multiply 的环境（旧浏览器）中，粉色版退化为普通错位色字，
+   叠印二次色不出现，但文字与层级完整可读；@supports 进一步降低粉色不透明度避免糊字 */
+@supports not (mix-blend-mode:multiply){
+  .overprint .plate-pink,.strip .strip-block{opacity:.55}
+}
+
+/* ── data-skin="flat"：一键剥离工艺层与环境层，L0 复位为无错位无旋转 ── */
+html[data-skin="flat"] .riso-fx,
+html[data-skin="flat"] .scene-env{display:none !important}
+html[data-skin="flat"] .ink-starve::after{display:none}
+html[data-skin="flat"] .strip,
+html[data-skin="flat"] .enter{transform:none !important;animation:none !important}
+html[data-skin="flat"] .overprint .plate-pink{display:none}
+html[data-skin="flat"] .strip .strip-block{display:none}
+html[data-skin="flat"] .overprint .plate-ink{mix-blend-mode:normal}
+html[data-skin="flat"] body{background:#8b857c}
+html[data-skin="flat"] .poster{box-shadow:0 2px 12px rgba(0,0,0,.25)}
+
+/* ── reduced-motion：全部瞬时，页面静止 ── */
+@media (prefers-reduced-motion:reduce){
+  .enter{animation:none !important}
+  *{transition:none !important}
+}
+
+/* ── ≤768px：剥离环境与工艺层，层叠复位为纵向堆叠，零信息丢失 ── */
+@media (max-width:768px){
+  .riso-fx,.scene-env{display:none !important}
+  .strip,.enter{transform:none !important;animation:none !important}
+  .overprint .plate-pink{display:none}
+  .strip .strip-block{display:none}
+  .overprint .plate-ink{mix-blend-mode:normal}
+  body{background:#8b857c}
+}
+
+/* ── 打印：剥离环境与错位噪点，语义专色（预售粉底）退场为边框轮廓 + 白底，L0 完整 ── */
+@media print{
+  .scene-env,.grain,.ink-starve::after,.no-print{display:none !important}
+  .strip,.enter{transform:none !important;animation:none !important}
+  .overprint .plate-pink{display:none}
+  .strip .strip-block{display:none}
+  .overprint .plate-ink{mix-blend-mode:normal}
+  html,body{background:#fff}
+  .poster{box-shadow:none !important;border:1px solid #999;max-width:100%}
+  .presale{background:#fff !important;border:2px solid #1A1714}
+}
+/* ── 无 JS 兜底：Tailwind 仅作增强。以下规则只在 JS 缺失时生效（.js 由 head 内一行内联脚本添加），
+   保证无 JS 时「字号即优先级」（标题 104px > 日期 84px > 票价 36px）与层叠布局仍然成立 ── */
+html:not(.js) body{padding:40px 16px}
+html:not(.js) .wall-wrap{position:relative;max-width:720px;margin:0 auto}
+html:not(.js) .poster{position:relative;overflow:hidden;padding:40px 32px}
+@media(min-width:640px){html:not(.js) .poster{padding:48px}}
+html:not(.js) .poster>header,html:not(.js) .poster>section{margin-bottom:32px}
+html:not(.js) .kicker{margin:0 0 8px;font-size:12px;color:var(--ink2)}
+@media(min-width:640px){html:not(.js) .kicker{font-size:14px}}
+html:not(.js) .t-en{font-size:17vw;line-height:.92;letter-spacing:.01em}
+@media(min-width:640px){html:not(.js) .t-en{font-size:104px}}
+html:not(.js) .t-zh{margin-top:4px;font-size:11vw;line-height:1;font-weight:900}
+@media(min-width:640px){html:not(.js) .t-zh{font-size:64px}}
+html:not(.js) .lineup>*+*{margin-top:-6px}
+html:not(.js) .strip-face{display:flex;align-items:center;gap:12px;padding:10px 16px;border:2px solid var(--ink)}
+html:not(.js) .strip-face>:first-child{font-size:22px;font-weight:900}
+html:not(.js) .strip-face>:nth-child(2){font-size:18px}
+html:not(.js) .strip-face>:last-child{margin-left:auto;font-size:12px;color:var(--ink2)}
+html:not(.js) .t-date{font-size:13vw;line-height:1;font-weight:600}
+@media(min-width:640px){html:not(.js) .t-date{font-size:84px}}
+html:not(.js) .t-sub{margin-top:8px;font-size:16px;font-weight:500}
+@media(min-width:640px){html:not(.js) .t-sub{font-size:20px}}
+html:not(.js) .venue p{margin:0}
+html:not(.js) .band{display:flex;align-items:flex-end;gap:24px;padding:16px 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+@media(min-width:640px){html:not(.js) .band{gap:40px}}
+html:not(.js) .band .plab{font-size:10px;letter-spacing:.1em}
+html:not(.js) .band .pnum{margin-top:4px;font-size:30px;font-weight:600;line-height:1}
+@media(min-width:640px){html:not(.js) .band .pnum{font-size:36px}}
+html:not(.js) .band .psub{margin-top:4px;font-size:10px}
+html:not(.js) .qr-row{display:flex;align-items:center;gap:20px}
+html:not(.js) .qr-title{font-size:20px;font-weight:900}
+@media(min-width:640px){html:not(.js) .qr-title{font-size:24px}}
+html:not(.js) .qr-sub{margin-top:4px;font-size:14px;color:var(--ink2)}
+html:not(.js) .qr-note{margin-top:4px;font-size:12px;color:var(--ink2)}
+html:not(.js) .foot{padding-top:12px;border-top:1px solid #c9c2b2;font-size:10px;line-height:1.6;color:var(--ink2)}
+html:not(.js) .no-print{position:fixed;right:16px;bottom:16px;z-index:50}
+</style>
+</head>
+
+<body class="min-h-screen py-10 px-4">
+
+<!-- 颗粒噪点所需的内联 SVG 滤层（孔版滚筒油墨颗粒） -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <filter id="riso-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>
+</svg>
+
+<div class="wall-wrap relative max-w-[720px] mx-auto">
+
+  <!-- L1 环境层：旧海报残页（上周的半张，被新海报盖住） -->
+  <div class="old-poster scene-env" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <!-- ═══ 海报本体（L0 内容层 + L2 工艺层） ═══ -->
+  <main class="poster relative overflow-hidden px-8 py-10 sm:px-12 sm:py-12"
+        style="background:var(--paper);box-shadow:8px 10px 0 rgba(0,0,0,.28),0 24px 48px rgba(0,0,0,.35)">
+
+    <!-- L2 工艺层：颗粒噪点滤层 -->
+    <div class="grain riso-fx" aria-hidden="true"></div>
+
+    <!-- L1 环境层：浆糊翘起的角 -->
+    <div class="paste-corner scene-env" aria-hidden="true"></div>
+
+    <!-- G1 主标题叠印块：粉色版在下错位 4px，油墨版在上，multiply 得深莓二次色 -->
+    <header class="enter" data-demo>
+      <p class="kicker mono text-xs sm:text-sm mb-2" style="color:var(--ink2)">回声仓库 呈献 · 独立摇滚 / 电子 联合专场 · 杭州站</p>
+      <h1 class="overprint t-en font-display leading-[.92] text-[17vw] sm:text-[104px]" style="letter-spacing:.01em">
+        <span class="plate-pink" aria-hidden="true">NEON<br>TIDE</span>
+        <span class="plate-ink">NEON<br>TIDE</span>
+      </h1>
+      <p class="overprint t-zh font-black leading-none mt-1 text-[11vw] sm:text-[64px]">
+        <span class="plate-pink" aria-hidden="true">霓虹潮</span>
+        <span class="plate-ink">霓虹潮</span>
+      </p>
+    </header>
+
+    <!-- G2 阵容层叠条：数量 = 内容里的阵容数量；粉色块在下错位露边、纸面黑字条在上、互相叠压 -->
+    <section class="lineup mb-8 space-y-[-6px]" aria-label="演出阵容" data-demo>
+      <div class="strip enter ink-starve relative z-30" style="--rot:-1.1deg">
+        <div class="strip-block riso-fx" aria-hidden="true"></div>
+        <div class="strip-face flex items-baseline gap-3 border-2 px-4 py-2.5" style="border-color:var(--ink);background:var(--paper)">
+          <span class="font-black text-2xl sm:text-3xl">雾角乐队</span>
+          <span class="font-display text-xl sm:text-2xl">FOGHORN</span>
+          <span class="mono text-xs ml-auto" style="color:var(--ink2)">后朋克 / 自赏 · 杭州 · 主乐队</span>
+        </div>
+      </div>
+      <div class="strip enter relative z-20 ml-6 sm:ml-12" style="--rot:0.8deg">
+        <div class="strip-block riso-fx" aria-hidden="true"></div>
+        <div class="strip-face flex items-baseline gap-3 border-2 px-4 py-2.5" style="border-color:var(--ink);background:var(--paper)">
+          <span class="font-black text-xl sm:text-2xl">矮袋鼠</span>
+          <span class="font-display text-lg sm:text-xl">PYGMY ROO</span>
+          <span class="mono text-xs ml-auto" style="color:var(--ink2)">车库摇滚 · 南京 · 嘉宾</span>
+        </div>
+      </div>
+      <div class="strip enter relative z-10 ml-3 sm:ml-6" style="--rot:-0.6deg">
+        <div class="strip-block riso-fx" aria-hidden="true"></div>
+        <div class="strip-face flex items-baseline gap-3 border-2 px-4 py-2" style="border-color:var(--ink);background:var(--paper)">
+          <span class="font-bold text-lg sm:text-xl">DJ 薄荷</span>
+          <span class="font-display text-base sm:text-lg">DJ MINT</span>
+          <span class="mono text-xs ml-auto" style="color:var(--ink2)">电子 set · after-party</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- G3 日期时间锚块：全海报第二大的字 -->
+    <section class="enter" aria-label="日期与时间" data-demo>
+      <div class="overprint t-date mono font-semibold leading-none text-[13vw] sm:text-[84px]">
+        <span class="plate-pink" aria-hidden="true">11.27</span>
+        <span class="plate-ink">11.27</span>
+      </div>
+      <p class="t-sub mono text-base sm:text-xl mt-2 font-medium">周五 FRI · 19:30 入场 / 20:30 开演</p>
+    </section>
+
+    <!-- G4 场地地址条 -->
+    <section class="venue mono text-sm sm:text-base leading-relaxed" aria-label="场地" data-demo>
+      <p class="font-semibold">回声仓库 ECHO WAREHOUSE LIVEHOUSE</p>
+      <p style="color:var(--ink2)">杭州市拱墅区运河天地文创园 7 号库</p>
+    </section>
+
+    <!-- G5 票价横带：档位并排共享基线；荧光粉只给「预售」（路人当下能做的动作） -->
+    <section aria-label="票价" data-demo>
+      <div class="band flex items-end gap-6 sm:gap-10 border-y-2 py-4" style="border-color:var(--ink)">
+        <div class="presale relative px-3 py-1" style="background:var(--pink)">
+          <p class="plab mono text-[10px] tracking-widest">预售 PRESALE</p>
+          <p class="pnum mono font-semibold text-3xl sm:text-4xl leading-none mt-1">¥120</p>
+          <p class="psub mono text-[10px] mt-1">11.26 24:00 截止</p>
+        </div>
+        <div>
+          <p class="plab mono text-[10px] tracking-widest" style="color:var(--ink2)">现场 DOOR</p>
+          <p class="pnum mono font-semibold text-3xl sm:text-4xl leading-none mt-1">¥150</p>
+        </div>
+        <div>
+          <p class="plab mono text-[10px] tracking-widest" style="color:var(--ink2)">双人 DOUBLE</p>
+          <p class="pnum mono font-semibold text-3xl sm:text-4xl leading-none mt-1">¥200</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- G6 购票动作块：二维码 + 文字 fallback（打印/无图环境的唯一退路） -->
+    <section class="qr-row flex items-center gap-5" aria-label="购票方式" data-demo>
+      <svg width="104" height="104" viewBox="0 0 100 100" role="img" aria-label="购票二维码（示意占位，非真实二维码）"
+           class="shrink-0 border-2 p-1" style="border-color:var(--ink);background:#fff">
+        <g fill="#1A1714">
+          <path d="M4 4h24v24H4zM8 8v16h16V8zM12 12h8v8h-8z"/>
+          <path d="M72 4h24v24H72zM76 8v16h16V8zM80 12h8v8h-8z"/>
+          <path d="M4 72h24v24H4zM8 76v16h16V76zM12 80h8v8h-8z"/>
+          <path d="M36 4h6v6h-6zM48 4h6v6h-6zM60 4h6v6h-6zM36 16h6v6h-6zM54 16h6v6h-6zM42 28h6v6h-6zM30 28h6v6h-6zM4 36h6v6H4zM16 36h6v6h-6zM28 40h6v6h-6zM40 40h6v6h-6zM52 36h6v6h-6zM64 40h6v6h-6zM76 36h6v6h-6zM88 40h6v6h-6zM8 44h6v6H8zM22 52h6v6h-6zM34 52h6v6h-6zM46 48h6v6h-6zM58 52h6v6h-6zM70 52h6v6h-6zM84 52h6v6h-6zM12 56h6v6h-6zM46 60h6v6h-6zM64 62h6v6h-6zM90 60h6v6h-6zM36 68h6v6h-6zM52 72h6v6h-6zM72 72h6v6h-6zM88 76h6v6h-6zM40 80h6v6h-6zM58 84h6v6h-6zM76 88h6v6h-6zM46 92h6v6h-6zM66 92h6v6h-6zM84 64h6v6h-6zM32 88h6v6h-6z"/>
+        </g>
+      </svg>
+      <div>
+        <p class="qr-title font-black text-xl sm:text-2xl">扫码购票</p>
+        <p class="qr-sub mono text-sm mt-1" style="color:var(--ink2)">或在 秀动 / 正在现场 搜索「霓虹潮 杭州」</p>
+        <p class="qr-note mono text-xs mt-1" style="color:var(--ink2)">二维码为示意占位 · 交付前替换为真实购票码</p>
+      </div>
+    </section>
+
+    <!-- G7 海报注记脚条：印刷注记（色数/网目/版次，印后版权页惯例）+ 张贴时间（场景时刻的可见对应物） -->
+    <footer class="foot mono text-[10px] leading-relaxed border-t pt-3" style="border-color:#c9c2b2;color:var(--ink2)" data-demo>
+      主办：回声仓库 × 雾角工作室 · 场地咨询：0571-8888-0000 · 孔版 2 色套印 · 150 目 · 米白纸 · 第 1 版 · 张贴 2026.11.20 周五 21:40<br>
+      本场演出海报为 poster-gig-riso 模板示意样张，阵容 / 日期 / 票价均为虚构演示内容
+    </footer>
+  </main>
+</div>
+
+<!-- 工艺层开关（真实可点：切换只改 data-skin，不改 DOM） -->
+<div class="no-print fixed bottom-4 right-4 z-50">
+  <label class="mono text-xs flex items-center gap-2 px-3 py-2 rounded-full cursor-pointer select-none"
+         style="background:#1A1714;color:#F4EFE3;box-shadow:0 4px 14px rgba(0,0,0,.4)">
+    <input type="checkbox" id="skin-toggle" class="accent-[#FF3E7F] focus-visible:outline-2"
+           onchange="document.documentElement.dataset.skin=this.checked?'flat':'riso'">
+    扁平校验 flat（剥离噪点 / 错位 / 做旧）
+  </label>
+</div>
+
+</body>
+</html>
