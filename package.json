@@ -1,6 +1,6 @@
 {
   "name": "html-design-skills",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Agent-ready HTML design skills — a SKILL.md prompt library (decks, articles, posters, social cards, prototypes, data reports, video frames) with a zero-dependency loader/matcher runtime. Extracted from html-anything.",
   "license": "Apache-2.0",
   "type": "module",
