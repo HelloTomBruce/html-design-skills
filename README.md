@@ -1,8 +1,48 @@
 # HTML Design Skills
 
-**开箱即用的 HTML 设计技能库** — 抽取自 [html-anything](https://github.com/nexu-io/html-anything) 的模板/技能系统核心，做成**独立、零依赖、任何 AI agent 可直接使用**的仓库。模板数量与完整清单以 [INDEX.md](INDEX.md) 为准，文档各处勿手写计数。
+**开箱即用的 HTML 设计技能库** — 抽取自 [html-anything](https://github.com/nexu-io/html-anything) 的模板/技能系统核心，做成**独立、零依赖、任何 AI agent 可直接使用**的仓库。
 
-> Markdown 是草稿，HTML 才是人类阅读的格式。每个技能是一个 `SKILL.md` 提示词模板（版式池 + 配色 + 字体 + 组件库 + 硬性约束），驱动 coding agent 把任意内容（Markdown / CSV / JSON / 笔记）渲染成**自包含单文件 HTML**：主题演讲 · 杂志文章 · 简历 · 海报 · 小红书卡 · 推文卡 · Web 原型 · 数据报告 · Hyperframes 视频帧。
+> **Markdown 是草稿，HTML 才是人类阅读的格式。**
+> 每个技能是一个 `SKILL.md` 提示词模板（版式池 + 配色 + 字体 + 组件库 + 硬性约束），驱动 coding agent 把任意内容（Markdown / CSV / JSON / 笔记）渲染成**自包含单文件 HTML**——双击即开，无需构建、无需 API key，agent 本身就是执行引擎。
+
+模板数量与完整清单以 [INDEX.md](INDEX.md) 为准（自动生成，文档各处勿手写计数）。
+
+## 效果预览
+
+以下均为仓库内 `example.html` 的真实渲染截图，点击图片可直接打开对应模板的完整视觉参照。
+
+**演示文稿 Slides**
+
+| | |
+|---|---|
+| <a href="skills/deck-guizang-editorial/example.html"><img src="docs/images/deck-guizang-editorial.png" width="480" alt="deck-guizang-editorial"/></a><br><sub><b>deck-guizang-editorial</b> · 贵赞编辑墨水 Deck</sub> | <a href="skills/deck-swiss-international/example.html"><img src="docs/images/deck-swiss-international.png" width="480" alt="deck-swiss-international"/></a><br><sub><b>deck-swiss-international</b> · 瑞士国际主义 Deck</sub> |
+
+**长文与报告**
+
+| | |
+|---|---|
+| <a href="skills/article-magazine/example.html"><img src="docs/images/article-magazine.png" width="480" alt="article-magazine"/></a><br><sub><b>article-magazine</b> · 杂志长文</sub> | <a href="skills/data-report/example.html"><img src="docs/images/data-report.png" width="480" alt="data-report"/></a><br><sub><b>data-report</b> · 数据周报</sub> |
+
+**卡片与海报**
+
+| | |
+|---|---|
+| <a href="skills/card-xiaohongshu/example.html"><img src="docs/images/card-xiaohongshu.png" width="480" alt="card-xiaohongshu"/></a><br><sub><b>card-xiaohongshu</b> · 小红书图文卡</sub> | <a href="skills/poster-hero/example.html"><img src="docs/images/poster-hero.png" width="480" alt="poster-hero"/></a><br><sub><b>poster-hero</b> · 活动海报</sub> |
+
+**原型与个人**
+
+| | |
+|---|---|
+| <a href="skills/web-proto-brutalist/example.html"><img src="docs/images/web-proto-brutalist.png" width="480" alt="web-proto-brutalist"/></a><br><sub><b>web-proto-brutalist</b> · Brutalist Web 原型</sub> | <a href="skills/resume-modern/example.html"><img src="docs/images/resume-modern.png" width="480" alt="resume-modern"/></a><br><sub><b>resume-modern</b> · 现代简历</sub> |
+
+以上只是冰山一角——全量模板（Keynote 风格 Deck · 杂志文章 · 简历 · 海报 · 小红书/推文卡 · Web 原型 · 数据大屏 · Hyperframes 视频帧……）见 [INDEX.md](INDEX.md)。
+
+## 为什么是这个仓库
+
+- **Agent-first**：不需要运行任何代码——`AGENTS.md` + 任意一个 `SKILL.md` 即可拼出完整可用的 prompt，任何 coding agent 都是执行引擎。
+- **每个模板是一份"设计决策"而非皮肤**：版式池、配色、字体、组件库、硬性约束全部内置，并配有 `example.html` 视觉参照校准输出质量。
+- **零依赖、离线可用**：模板匹配用离线关键词 + 规则评分完成，AI 兜底为可选的注入式回调。
+- **质量有门禁**：共享设计指令强制"内容驱动页数、真实数据、自包含单文件"，`prepublishOnly` 拦截目录漂移。
 
 ## 安装
 
@@ -63,18 +103,6 @@ const prompt = assemblePrompt({ body: skill.body, content: userText, format: "ma
 const pick   = await matchTemplate(userText, skills); // 离线匹配；传 { askAgent } 启用 AI 兜底
 ```
 
-## 测试
-
-```bash
-pnpm typecheck     # 严格模式 tsc --noEmit
-pnpm test          # 用例：frontmatter / shared / install / loader（跑真实技能数据）/ matcher / assemblePrompt
-pnpm build         # 产物 dist/ + bin
-pnpm index && git diff --exit-code INDEX.md   # 目录漂移检测：改了技能忘跑 index 会拦下
-pnpm pull          # 上游同步幂等性：无变更时应报告 unchanged 且 git 干净
-```
-
-端到端验证：`assemble <id> <file>` 生成的 prompt 丢给任意真 agent，检查产出 HTML——`<!DOCTYPE html>` 开头 / 无 markdown 围栏 / Tailwind CDN / 页数覆盖全部内容段 / 使用真实数据 / 与 `example.html` 风格对照。
-
 ## 新增 / 修改技能
 
 **加文件夹即注册**，不需要改任何代码：
@@ -89,6 +117,18 @@ skills/your-skill/
 frontmatter 字段规范见 [AGENTS.md](AGENTS.md)。正文沿用现有技能的四段结构：【模板】【意图】【布局】【设计细节】。改完跑 `pnpm index` 更新目录。
 
 > **注意**：技能正文里的数量词（"挑 6-10 张"）只是短内容的参考下限，页数由共享设计指令中"内容驱动数量"规则接管——宁可多页不可丢信息。
+
+## 测试
+
+```bash
+pnpm typecheck     # 严格模式 tsc --noEmit
+pnpm test          # 用例：frontmatter / shared / install / loader（跑真实技能数据）/ matcher / assemblePrompt
+pnpm build         # 产物 dist/ + bin
+pnpm index && git diff --exit-code INDEX.md   # 目录漂移检测：改了技能忘跑 index 会拦下
+pnpm pull          # 上游同步幂等性：无变更时应报告 unchanged 且 git 干净
+```
+
+端到端验证：`assemble <id> <file>` 生成的 prompt 丢给任意真 agent，检查产出 HTML——`<!DOCTYPE html>` 开头 / 无 markdown 围栏 / Tailwind CDN / 页数覆盖全部内容段 / 使用真实数据 / 与 `example.html` 风格对照。
 
 ## 发布（维护者）
 
